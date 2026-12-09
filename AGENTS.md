@@ -88,3 +88,35 @@ Android Gradle needs JDK 17:
   (`M1: …`). Don't commit build outputs. Each port's `.gitignore` covers them.
 - Placeholders that need owner input are listed in PROGRESS.md. Never invent
   real values for them.
+
+## Ecosystem principles
+
+This repository is part of the 256t ecosystem and follows
+[PRINCIPLES.md](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments/blob/main/PRINCIPLES.md).
+Where these instructions and the principles disagree, the principles win unless a deviation below
+says otherwise. Do not add an undeclared deviation: if a task needs one, ask the owner, and record
+it here once approved (PRINCIPLES.md §13).
+
+### Deviations
+
+From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
+this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
+
+- **§6.1, §5.5** The `binfire.app` fallback page (`shared/web/index.html`, and the same `404.html`)
+  reads `/c#<CID>` content with an unbounded `r.arrayBuffer()`. It then parses the bytes as JSON to
+  choose an app without verifying them against the CID. Plan: read with a streaming cap at
+  `cidLength`, and verify the length prefix and SHA-512 before use.
+- **§12.2.2, §5.4** Opening a link in binfire is not inert. Tapped and shared links "open as given"
+  (`spec/links.md`). `withRunZero` leaves an existing `run` value alone, so received content with
+  `run=1` still runs on open. Plan: make `withRunZero` force `run=0`; the owner decides on tapped
+  links together with the fleet decision on §5.4.
+- **§12.2.1** Some planned features have no browser path. `/s#<manifest CID>` packaged-site links show
+  only "Open it in the binfire app", and `.binfire` bundle files (PLAN.md M5/M6) have no browser
+  importer. Plan: before shipping M5/M6, deliver a browser viewer or importer for site manifests
+  (PLAN.md §9.3), and always send a browser-openable link alongside a `.binfire` file.
+- **§9.1** Native Save signs in to HashBin with OAuth and keeps long-lived tokens in the
+  Keychain/Keystore, instead of using DBA grants or HashBin Publish's per-save approval. Plan: owner
+  to decide whether to declare this or move to DBA/Publish.
+
+Not yet audited: §5.5 and §6.2 in the native ports (CidCache, transfer reassembly), §5.7, §10.1
+(disclosure of camera, BLE and microphone use), and the native config defaults for §3.2.1/§12.2.2.
