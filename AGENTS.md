@@ -106,10 +106,6 @@ this repository; rules not yet checked are listed separately. Remove an entry wh
   reads `/c#<CID>` content with an unbounded `r.arrayBuffer()`. It then parses the bytes as JSON to
   choose an app without verifying them against the CID. Plan: read with a streaming cap at
   `cidLength`, and verify the length prefix and SHA-512 before use.
-- **§12.2.2, §5.4** Opening a link in binfire is not inert. Tapped and shared links "open as given"
-  (`spec/links.md`). `withRunZero` leaves an existing `run` value alone, so received content with
-  `run=1` still runs on open. Plan: make `withRunZero` force `run=0`; the owner decides on tapped
-  links together with the fleet decision on §5.4.
 - **§12.2.1** Some planned features have no browser path. `/s#<manifest CID>` packaged-site links show
   only "Open it in the binfire app", and `.binfire` bundle files (PLAN.md M5/M6) have no browser
   importer. Plan: before shipping M5/M6, deliver a browser viewer or importer for site manifests
