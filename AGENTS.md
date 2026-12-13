@@ -7,8 +7,8 @@ not runtime code.
 Read in this order:
 
 1. [PLAN.md](PLAN.md): what and why. The decisions in it are settled.
-2. [PROGRESS.md](PROGRESS.md): what is done, what's next, and open questions.
-   Update it in the same commit as the work.
+2. [TASKS.md](TASKS.md): what is done, what's next, and the owner inputs still needed
+   (see "Work tracking").
 3. [spec/](spec/README.md): the contract. If a spec and a port disagree, the
    spec wins.
 
@@ -86,8 +86,37 @@ Android Gradle needs JDK 17:
   only in the Keychain or Keystore.
 - **Commit often**, on `main`, with messages prefixed by milestone
   (`M1: …`). Don't commit build outputs. Each port's `.gitignore` covers them.
-- Placeholders that need owner input are listed in PROGRESS.md. Never invent
+- Placeholders that need owner input are tasks in TASKS.md, "Owner inputs". Never invent
   real values for them.
+
+## Work tracking
+
+Work is tracked in [TASKS.md](TASKS.md), a
+[Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md) list:
+the only record of what is done, in progress and left.
+[PLAN.md](PLAN.md) and [spec/](spec/README.md) hold the design; tasks link to them.
+Run the command line as `npx --yes github:curtcox/todo#v0.1.0` (below as `tl`).
+Use it instead of editing the list by hand when it can make the change: its edits are read back and refused if anything else would change.
+
+1. At the start, `tl next --who claude` lists what you can do (a hook prints it).
+   `tl show REF` explains a task.
+2. Before working on a listed task, claim it: `tl start REF --who claude`. Commit
+   the claim on its own.
+3. Add a note for the next session only when there is something it needs:
+   `tl note REF "…"`, one line.
+4. Finish with evidence, in the commit with the work: `tl done REF --note "…"`.
+   Or give it back with a reason: `tl release REF --who claude --note "…"`. Name
+   the task's `^id` in the commit message.
+5. New work found along the way: `tl add "Title" [fields]`, with `after:` or
+   `needs:` if it waits on something. Don't start it unless asked.
+
+- Never tick a task assigned to someone else, or tagged `#external`; add a note
+  instead. Tasks needing secrets, dashboards, payment or legal decisions are
+  `who:curt`: prepare what can be prepared in code, then say what is left.
+- Never use `--force` to get past a refusal without saying why in a note.
+- Steps within one session stay in the session's own todo list, not here.
+- Never put secrets in the list. Name what is needed: `needs:"npm token"`.
+- CI runs `tl check --strict`, so the list must stay free of warnings.
 
 ## Ecosystem principles
 
@@ -105,14 +134,14 @@ this repository; rules not yet checked are listed separately. Remove an entry wh
 - **§6.1, §5.5** The `binfire.app` fallback page (`shared/web/index.html`, and the same `404.html`)
   reads `/c#<CID>` content with an unbounded `r.arrayBuffer()`. It then parses the bytes as JSON to
   choose an app without verifying them against the CID. Plan: read with a streaming cap at
-  `cidLength`, and verify the length prefix and SHA-512 before use.
+  `cidLength`, and verify the length prefix and SHA-512 before use. Task: `^fallback-verify`.
 - **§12.2.1** Some planned features have no browser path. `/s#<manifest CID>` packaged-site links show
   only "Open it in the binfire app", and `.binfire` bundle files (PLAN.md M5/M6) have no browser
   importer. Plan: before shipping M5/M6, deliver a browser viewer or importer for site manifests
-  (PLAN.md §9.3), and always send a browser-openable link alongside a `.binfire` file.
+  (PLAN.md §9.3), and always send a browser-openable link alongside a `.binfire` file. Task: `^browser-path`.
 - **§9.1** Native Save signs in to HashBin with OAuth and keeps long-lived tokens in the
   Keychain/Keystore, instead of using DBA grants or HashBin Publish's per-save approval. Plan: owner
-  to decide whether to declare this or move to DBA/Publish.
+  to decide whether to declare this or move to DBA/Publish. Task: `^native-save-auth`.
 
 Not yet audited: §5.5 and §6.2 in the native ports (CidCache, transfer reassembly), §5.7, §10.1
 (disclosure of camera, BLE and microphone use), and the native config defaults for §3.2.1/§12.2.2.

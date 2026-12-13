@@ -340,6 +340,4 @@ them. binfire works without them, minus the noted features.
 
 ## 12. Next step
 
-Start M0: write `spec/` (links, transfer, site manifest, BLE GATT, bridge),
-`config/binfire.config.json`, `tools/configure`, the registry seed and fixture set
-v1, then scaffold the four projects so CI builds an empty app in each.
+Tracked in [TASKS.md](TASKS.md): the next milestone not yet done in all four ports.

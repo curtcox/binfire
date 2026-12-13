@@ -136,8 +136,7 @@ then navigates the popup to `{api}/publish?…&mode=popup`, and talks to it with
   - Flutter: `flutter_inappwebview` `onCreateWindow` with `windowId`.
   - React Native: `react-native-webview` `setSupportMultipleWindows`. On iOS,
     `onOpenWindow` cannot keep the opener, so RN on iOS falls back to the
-    redirect flow (below). This is a known limitation, and it is recorded in
-    PROGRESS.md.
+    redirect flow (below). This is a known limitation.
 - **Popup navigation policy:** inside the popup, allow `about:blank` and
   `{api}` URLs. Any other main-frame navigation closes the sheet and goes to
   `show-text`. `window.close()` from the popup closes the sheet.
