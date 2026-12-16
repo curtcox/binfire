@@ -76,9 +76,13 @@ invent values for them.
 - [ ] Hosting for `binfire.app` static files ^binfire-hosting needs:ops who:curt #external
 - [ ] HashBin binfire OAuth client registration (`hashbin.clientId` is empty), for native Save ^hashbin-client needs:ops who:curt #external
   Custom-scheme and `binfire.app` redirect URIs (PLAN.md §9, HashBin 1).
-- [ ] Which port(s) ship to each store, or all four under distinct IDs ^store-ports needs:decide who:curt
+  Owner 2026-12-16 (asked in session): register only once the HashBin Publish design (^native-save-auth) settles the return URLs
+- [x] Which port(s) ship to each store, or all four under distinct IDs ^store-ports needs:decide who:curt done:2026-12-16
+  Owner 2026-12-16 (asked in session): the two native ports ship (Swift on the App Store, Kotlin on Google Play); Flutter and React Native stay as tested examples
 - [ ] Apple Developer and Play Console accounts ^store-accounts needs:ops who:curt #external
-- [ ] Make `NSAllowsLocalNetworking` debug-only in every port, or keep it in store builds; decide before M9 ^ats-local needs:decide who:curt
+- [x] Make `NSAllowsLocalNetworking` debug-only in every port, or keep it in store builds; decide before M9 ^ats-local needs:decide who:curt done:2026-12-16
+  Owner 2026-12-16 (asked in session): keep it in store builds. Work: ^ats-reason
+- [ ] Write the App Review reason for NSAllowsLocalNetworking ^ats-reason needs:docs
 
 ## Other repositories
 
@@ -96,5 +100,6 @@ its deviation from AGENTS.md in the same commit.
   §6.1, §5.5. `shared/web/index.html` and `404.html` use an unbounded `r.arrayBuffer()` and parse the bytes without verifying the CID's length prefix and SHA-512.
 - [ ] A browser viewer or importer for site manifests, and a browser-openable link sent with every `.binfire` file ^browser-path
   §12.2.1. Deliver it before shipping M5/M6 (PLAN.md §9.3): `^M5-shared` waits on it.
-- [ ] Declare native OAuth Save as a deviation, or move to DBA grants or HashBin Publish ^native-save-auth needs:decide who:curt
+- [ ] Declare native OAuth Save as a deviation, or move to DBA grants or HashBin Publish ^native-save-auth needs:swift,kotlin,dart,ts
   §9.1. Long-lived tokens in the Keychain/Keystore today.
+  Owner 2026-12-16 (asked in session): move to HashBin Publish, approved per save, with no stored token. Replace native OAuth in all four ports
