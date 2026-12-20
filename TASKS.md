@@ -103,3 +103,34 @@ its deviation from AGENTS.md in the same commit.
 - [ ] Declare native OAuth Save as a deviation, or move to DBA grants or HashBin Publish ^native-save-auth needs:swift,kotlin,dart,ts
   §9.1. Long-lived tokens in the Keychain/Keystore today.
   Owner 2026-12-16 (asked in session): move to HashBin Publish, approved per save, with no stored token. Replace native OAuth in all four ports
+
+## Architecture
+
+From the DRY and module-boundary review of 2026-12-20. Configuration and the pure core are single-sourced;
+protocol constants, the link-path table and UI flow logic are still written by hand in each port, and
+only convention stops a fix landing in one port.
+
+- [ ] Generate protocol constants from one spec file into every port ^spec-constants needs:js,swift,kotlin,dart,ts
+  E.g. spec/constants.json read by configure.mjs, emitted like react-native/src/generated/shared.ts: audio 140-byte limit, BLE label and code digits, link paths, envelope magic. Fixtures assert them; ports drop their literals.
+- [ ] Drive every link-path list from one table, `/oauth` included ^link-paths-table needs:js after:spec-constants
+  configure.mjs declares LINK_PATHS (line 23) but lists the AASA components again by hand (57-62), adding /oauth there only. Then the four links classifiers read the generated table.
+- [ ] Specify UI flow decisions as a table, with a generated fixture ^ui-flow-spec needs:docs,js
+  State + event → sheet/action, in spec/ui.md (or JSON beside it), generator tools/fixtures/ui.mjs, fixture shared/fixtures/ui.json. Today the decisions live only in prose and in each port's view model.
+- [ ] Move flow decisions into each port's core `ui` module and thin the view models ^ui-flow-ports needs:swift,kotlin,dart,ts after:ui-flow-spec
+  Tested against shared/fixtures/ui.json. Largest today: android BinfireViewModel.kt 691 lines, react-native BinfireApp.tsx 580.
+- [ ] Enforce core-free-of-UI imports in Flutter and React Native ^core-import-lint needs:dart,ts
+  iOS (BinfireCore package) and Android (pure-JVM core/transfer modules) already enforce it in the build; flutter/lib/core and react-native/src/core are only folders. Run in each port's CI workflow.
+- [ ] One HTTP-status check in react-native hashbin.ts, and the same in other ports ^http-status-dedupe needs:ts,dart,kotlin,swift
+  react-native/src/core/hashbin.ts repeats the 200..299 check five times; flutter and android repeat it in two files each.
+- [ ] Identify tools that would have flagged the 2026-12-20 review findings, per port and shared ^arch-tools-survey needs:js,docs
+  Findings: hand-copied spec constants, link paths listed twice in configure.mjs, repeated code, oversized procedural view models, core/UI layering by convention, fixes landing in one port. Candidates: jscpd, SwiftLint, detekt, dart analyze, eslint. tools/ stays dependency-free; third-party linters run in port workflows.
+- [ ] Copy-paste detection in CI, with a ratchet baseline ^clone-check needs:js after:arch-tools-survey
+  Within each port and across tools/ and shared/web. Baseline and --update-baseline like check-file-sizes.mjs, so existing clones may shrink but not grow.
+- [ ] A check that ports don't hard-code values defined in the spec constants file ^literal-check needs:js after:spec-constants,arch-tools-survey
+  A dependency-free tools/ script, run by shared.yml: scan each port's core for literals equal to a spec/constants.json value outside the generated file.
+- [ ] Function-length and complexity limits in every port's lint, with a ratchet ^complexity-lint needs:swift,kotlin,dart,ts after:arch-tools-survey
+  Would have flagged the large view models (BinfireViewModel.kt, BinfireApp.tsx). File-size limits alone push code to split, not to share.
+- [ ] Flag a change to one port's logic that touches no spec, fixture or other port ^single-port-check needs:js after:arch-tools-survey
+  PR check in shared.yml, warning only, with an explicit opt-out line in the commit message for genuinely platform-specific fixes.
+- [ ] Run every architecture check in the release build, not only on pull requests ^release-checks needs:js after:clone-check,literal-check,complexity-lint,single-port-check,core-import-lint
+  No release workflow exists yet; add these to it as part of ^M9-shared.
