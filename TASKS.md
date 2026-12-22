@@ -1,6 +1,6 @@
 # binfire: work
 
-The work list for this repository, in [Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md):
+The work list for this repository, in [Tasklines](https://github.com/curtcox/todo/blob/155fd140095286e1449c6c540c756ec7cb3953a2c71e76383761b6376a044c03/docs/formats/tasklines.md):
 what is done, what's next, and the owner inputs still needed. [PLAN.md](PLAN.md) holds the design and
 the milestones' contents (§8); [spec/](spec/README.md) is the contract. Agents: see "Work tracking"
 in [AGENTS.md](AGENTS.md). Verification runs and the history up to 2026-11-21 are in
@@ -22,12 +22,9 @@ scanner sheet (live camera on devices, scan from image everywhere), ScanSession 
 bundles. Flows: qr-show, qr-multi, scan-image (`subflows/pick-latest-image.yaml` is a first guess
 at the system photo pickers).
 
-- [x] Spec and scaffolding ^M0
-- [x] Browser core ^M1
 - [/] Links in ^M2
   Done in all four ports; the shared part is partly done (see `^M2-shared`).
   - [/] Shared: fallback page live on `binfire.app`, Universal Links and App Links verified ^M2-shared needs:ops who:curt after:binfire-hosting,apple-team-id,android-cert
-- [x] HashBin ^M3
 - [/] QR and camera ^M4
   - [ ] iOS ^M4-ios
   - [ ] Android ^M4-android
@@ -80,8 +77,6 @@ invent values for them.
 - [x] Which port(s) ship to each store, or all four under distinct IDs ^store-ports needs:decide who:curt done:2026-12-16
   Owner 2026-12-16 (asked in session): the two native ports ship (Swift on the App Store, Kotlin on Google Play); Flutter and React Native stay as tested examples
 - [ ] Apple Developer and Play Console accounts ^store-accounts needs:ops who:curt #external
-- [x] Make `NSAllowsLocalNetworking` debug-only in every port, or keep it in store builds; decide before M9 ^ats-local needs:decide who:curt done:2026-12-16
-  Owner 2026-12-16 (asked in session): keep it in store builds. Work: ^ats-reason
 - [ ] Write the App Review reason for NSAllowsLocalNetworking ^ats-reason needs:docs
 
 ## Other repositories
