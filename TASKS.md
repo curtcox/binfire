@@ -112,8 +112,9 @@ fix landing in one port.
   Tested against shared/fixtures/ui.json. Largest today: android BinfireViewModel.kt 691 lines, react-native BinfireApp.tsx 580.
 - [ ] Enforce core-free-of-UI imports in Flutter and React Native ^core-import-lint needs:dart,ts
   iOS (BinfireCore package) and Android (pure-JVM core/transfer modules) already enforce it in the build; flutter/lib/core and react-native/src/core are only folders. Run in each port's CI workflow.
-- [/] Identify tools that would have flagged the 2026-12-20 review findings, per port and shared ^arch-tools-survey needs:js,docs who:claude
+- [x] Identify tools that would have flagged the 2026-12-20 review findings, per port and shared ^arch-tools-survey needs:js,docs who:claude done:2026-12-21
   Findings: hand-copied spec constants, link paths listed twice in configure.mjs, repeated code, oversized procedural view models, core/UI layering by convention, fixes landing in one port. Candidates: jscpd, SwiftLint, detekt, dart analyze, eslint. tools/ stays dependency-free; third-party linters run in port workflows.
+  See docs/architecture-tool-survey.md. Historical SwiftLint, detekt, ESLint, jscpd and Dart AST probes verified coverage and gaps; the report specifies the shared and per-port checks.
 - [ ] Copy-paste detection in CI, with a ratchet baseline ^clone-check needs:js after:arch-tools-survey
   Within each port and across tools/ and shared/web. Baseline and --update-baseline like check-file-sizes.mjs, so existing clones may shrink but not grow.
 - [ ] A check that ports don't hard-code values defined in the spec constants file ^literal-check needs:js after:spec-constants,arch-tools-survey
@@ -124,3 +125,5 @@ fix landing in one port.
   PR check in shared.yml, warning only, with an explicit opt-out line in the commit message for genuinely platform-specific fixes.
 - [ ] Run every architecture check in the release build, not only on pull requests ^release-checks needs:js after:clone-check,literal-check,complexity-lint,single-port-check,core-import-lint
   No release workflow exists yet; add these to it as part of ^M9-shared.
+- [ ] Enforce the iOS core UI import boundary ^ios-core-import-lint needs:swift,tests
+  The SwiftPM macOS target accepts SwiftUI. Add a core-only UI import check to ios.yml and test it with a forbidden import. See docs/architecture-tool-survey.md.
