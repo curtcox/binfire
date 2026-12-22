@@ -37,6 +37,10 @@ export function contentUrl(cid: string, ctx: BinfireContext = defaultContext): s
   return ctx.config.hashbin.content.replace(/\/+$/, '') + '/' + cid;
 }
 
+function isSuccessfulHttpStatus(status: number): boolean {
+  return status >= 200 && status <= 299;
+}
+
 function statusError(status: number): BinfireError {
   if (status === 404) return new BinfireError('not-found');
   if (status === 451) return new BinfireError('unavailable');
@@ -67,7 +71,7 @@ export async function loadCid(
   } catch (e) {
     throw isBinfireError(e) ? e : new BinfireError('network');
   }
-  if (response.status < 200 || response.status > 299) {
+  if (!isSuccessfulHttpStatus(response.status)) {
     response.cancel();
     throw statusError(response.status);
   }
@@ -341,7 +345,7 @@ export class HashBinClient {
       redirect_uri: this.o.redirectUri,
       code_verifier: verifier,
     });
-    if (status < 200 || status > 299) throw new BinfireError('failed', String(json.error ?? status));
+    if (!isSuccessfulHttpStatus(status)) throw new BinfireError('failed', String(json.error ?? status));
     return this.storeTokens(json);
   }
 
@@ -376,7 +380,7 @@ export class HashBinClient {
       await this.clearTokens();
       throw new Unauthorized();
     }
-    if (status < 200 || status > 299) throw new BinfireError('failed', String(json.error ?? status));
+    if (!isSuccessfulHttpStatus(status)) throw new BinfireError('failed', String(json.error ?? status));
     return this.storeTokens(json);
   }
 
@@ -410,7 +414,7 @@ export class HashBinClient {
   async apiConfig(): Promise<Record<string, unknown> | null> {
     try {
       const res = await this.o.transport({ method: 'GET', url: `${this.api}/api/config`, headers: { Accept: 'application/json' } });
-      return res.status >= 200 && res.status <= 299 ? parseJson(res.body) : null;
+      return isSuccessfulHttpStatus(res.status) ? parseJson(res.body) : null;
     } catch {
       return null;
     }
@@ -434,7 +438,7 @@ export class HashBinClient {
     if (res.status === 402 || json.error === 'insufficient_balance') throw new BinfireError('insufficient-balance');
     if (res.status === 409 && json.error === 'max_cost_exceeded') throw new BinfireError('cost-exceeded');
     if (res.status === 413) throw new BinfireError('too-large');
-    if (res.status < 200 || res.status > 299) throw new BinfireError('http-error', String(json.error ?? res.status));
+    if (!isSuccessfulHttpStatus(res.status)) throw new BinfireError('http-error', String(json.error ?? res.status));
     const cid = json.cid;
     if (typeof cid !== 'string' || cid !== computeCid(bytes)) throw new BinfireError('mismatch');
     return {

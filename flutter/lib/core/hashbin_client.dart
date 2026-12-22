@@ -350,7 +350,7 @@ class HashbinClient {
       throw BinfireException(ErrorCodes.costExceeded, 'cost ${body['cost_cents']}');
     }
     if (res.statusCode == 413) throw const BinfireException(ErrorCodes.tooLarge, 'upload 413');
-    if (res.statusCode < 200 || res.statusCode > 299) {
+    if (!isSuccessfulHttpStatus(res.statusCode)) {
       throw BinfireException(ErrorCodes.httpError, 'upload ${res.statusCode} ${error ?? ''}');
     }
     final cid = body['cid'];

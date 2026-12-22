@@ -7,6 +7,8 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
+internal fun isSuccessfulHttpStatus(status: Int): Boolean = status in 200..299
+
 /** An HTTP response whose [body] is read as a stream. Close it when done. */
 class HttpResponse(val status: Int, val body: InputStream, private val onClose: () -> Unit = {}) : Closeable {
     override fun close() {

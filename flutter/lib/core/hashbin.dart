@@ -94,6 +94,9 @@ const longLinkBytes = 2000;
 /// Whether [link] is long enough for the long-link offer.
 bool isLongLink(String link) => utf8Length(link) > longLinkBytes;
 
+/// Whether [status] belongs to the HTTP success class.
+bool isSuccessfulHttpStatus(int status) => status >= 200 && status <= 299;
+
 /// A response from a [CidFetch]: the HTTP status and the body as a stream,
 /// which [loadCid] reads only up to the CID's declared length.
 class CidFetchResponse {
@@ -143,7 +146,7 @@ Future<Uint8List> loadCid(
 
 Future<Uint8List> _fetchVerified(Uri url, String cid, int n, CidFetch fetch) async {
   final res = await fetch(url);
-  if (res.status < 200 || res.status > 299) {
+  if (!isSuccessfulHttpStatus(res.status)) {
     // Don't read an error body; release the connection.
     unawaited(res.body.listen(null, onError: (_) {}).cancel());
     throw BinfireException(switch (res.status) {

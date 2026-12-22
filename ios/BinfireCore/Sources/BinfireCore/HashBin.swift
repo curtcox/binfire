@@ -6,6 +6,10 @@ import Foundation
 // upload client. Everything here is UI-free; the network and token storage
 // are injected so the unit tests can drive them.
 
+private func isSuccessfulHTTPStatus(_ status: Int) -> Bool {
+    (200..<300).contains(status)
+}
+
 // MARK: - Loading (cid.md)
 
 /// The response to a content fetch: the HTTP status and the body as a
@@ -68,7 +72,7 @@ public enum HashBin {
         let response: ContentResponse
         do { response = try await fetch(url) } catch let e as BinfireError { throw e } catch { throw BinfireError.network }
         switch response.status {
-        case 200..<300: break
+        case let status where isSuccessfulHTTPStatus(status): break
         case 404: throw BinfireError.notFound
         case 451: throw BinfireError.unavailable
         case 429: throw BinfireError.rateLimited
@@ -404,7 +408,7 @@ public actor HashBinClient {
         let body = response.json
         let error = body["error"]?.stringValue
         switch response.status {
-        case 200..<300: break
+        case let status where isSuccessfulHTTPStatus(status): break
         case 401:
             store.save(nil)
             throw BinfireError.signedOut

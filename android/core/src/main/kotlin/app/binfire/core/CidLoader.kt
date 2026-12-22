@@ -30,11 +30,11 @@ object CidLoader {
         if (Cid.isInline(cid)) return Cid.inlineContent(cid) ?: fail(BinfireError.INVALID_CID)
         val bytes = try {
             fetch.fetch(cid).use { response ->
-                when (response.status) {
-                    in 200..299 -> response.readCapped(length) ?: fail(BinfireError.TOO_LARGE)
-                    404 -> fail(BinfireError.NOT_FOUND)
-                    451 -> fail(BinfireError.UNAVAILABLE)
-                    429 -> fail(BinfireError.RATE_LIMITED)
+                when {
+                    isSuccessfulHttpStatus(response.status) -> response.readCapped(length) ?: fail(BinfireError.TOO_LARGE)
+                    response.status == 404 -> fail(BinfireError.NOT_FOUND)
+                    response.status == 451 -> fail(BinfireError.UNAVAILABLE)
+                    response.status == 429 -> fail(BinfireError.RATE_LIMITED)
                     else -> fail(BinfireError.HTTP_ERROR, "HTTP ${response.status}")
                 }
             }

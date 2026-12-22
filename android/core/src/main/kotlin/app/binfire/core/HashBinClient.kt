@@ -184,7 +184,7 @@ class HashBinClient(
             status == 402 || error == "insufficient_balance" -> fail(BinfireError.INSUFFICIENT_BALANCE)
             error == "max_cost_exceeded" || status == 409 && error == null -> fail(BinfireError.COST_EXCEEDED)
             status == 413 -> fail(BinfireError.TOO_LARGE)
-            status !in 200..299 -> fail(BinfireError.HTTP_ERROR, "HTTP $status${error?.let { " $it" } ?: ""}")
+            !isSuccessfulHttpStatus(status) -> fail(BinfireError.HTTP_ERROR, "HTTP $status${error?.let { " $it" } ?: ""}")
         }
         val cid = body["cid"] as? String ?: fail(BinfireError.FAILED, "no cid in response")
         if (cid != Cid.computeCid(bytes)) fail(BinfireError.MISMATCH)

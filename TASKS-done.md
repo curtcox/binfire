@@ -18,3 +18,9 @@ Finished tasks moved from [TASKS.md](TASKS.md) by `tasklines archive`. Their nam
 - [x] Read `/c#<CID>` content on the fallback page with a streaming cap, and verify it before use ^fallback-verify who:claude done:2026-12-21
   §6.1, §5.5. `shared/web/index.html` and `404.html` use an unbounded `r.arrayBuffer()` and parse the bytes without verifying the CID's length prefix and SHA-512.
   Shared browser fallback passes all HashBin fetch vectors and verifies hinted CID links before redirecting; 34 shared tests pass.
+
+## Architecture
+
+- [x] One HTTP-status check in react-native hashbin.ts, and the same in other ports ^http-status-dedupe needs:ts,dart,kotlin,swift who:claude done:2026-12-21
+  react-native/src/core/hashbin.ts repeats the 200..299 check five times; flutter and android repeat it in two files each.
+  One 2xx predicate per port. iOS core, Android core and transfer, Flutter, and React Native tests passed, as did React Native lint and typecheck.
