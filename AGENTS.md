@@ -132,10 +132,6 @@ it here once approved (PRINCIPLES.md §13).
 From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
 this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
 
-- **§6.1, §5.5** The `binfire.app` fallback page (`shared/web/index.html`, and the same `404.html`)
-  reads `/c#<CID>` content with an unbounded `r.arrayBuffer()`. It then parses the bytes as JSON to
-  choose an app without verifying them against the CID. Plan: read with a streaming cap at
-  `cidLength`, and verify the length prefix and SHA-512 before use. Task: `^fallback-verify`.
 - **§12.2.1** Some planned features have no browser path. `/s#<manifest CID>` packaged-site links show
   only "Open it in the binfire app", and `.binfire` bundle files (PLAN.md M5/M6) have no browser
   importer. Plan: before shipping M5/M6, deliver a browser viewer or importer for site manifests

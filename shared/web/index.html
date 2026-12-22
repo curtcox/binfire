@@ -80,6 +80,51 @@
     if (n < 0 || !s) return false;
     return n <= 64 ? cid.length === 8 + Math.ceil(4 * n / 3) && s.length === n : cid.length === 94 && s.length === 64;
   }
+  async function loadCID(cid) {
+    var length = cidLength(cid);
+    if (length > cfg.maxStateBytes) throw new Error('too-large');
+    var suffix = b64(cid.slice(8));
+    if (length <= 64) return suffix;
+
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 30000);
+    var bytes;
+    try {
+      var response = await fetch(cfg.content + '/' + cid, {
+        credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
+      });
+      if (!response.ok) {
+        var code = { 404: 'not-found', 451: 'unavailable', 429: 'rate-limited' }[response.status];
+        throw new Error(code || 'http-error');
+      }
+      if (!response.body) throw new Error('mismatch');
+      bytes = new Uint8Array(length);
+      var reader = response.body.getReader();
+      var offset = 0;
+      try {
+        for (;;) {
+          var chunk = await reader.read();
+          if (chunk.done) break;
+          if (chunk.value.length > length - offset) {
+            reader.cancel().catch(function () {});
+            throw new Error('too-large');
+          }
+          bytes.set(chunk.value, offset);
+          offset += chunk.value.length;
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      if (offset !== length) throw new Error('mismatch');
+    } finally {
+      clearTimeout(timeout);
+      controller.abort();
+    }
+
+    var digest = new Uint8Array(await crypto.subtle.digest('SHA-512', bytes));
+    if (!digest.every(function (byte, i) { return byte === suffix[i]; })) throw new Error('mismatch');
+    return bytes;
+  }
   function documentType(bytes) {
     try {
       var v = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
@@ -116,20 +161,24 @@
   if (path === 'c') {
     if (!isCID(hash)) return say('Broken link', ['This HashBin link does not contain a valid content ID.']);
     var hint = bySlug(query.get('app') || '');
-    if (hint) return go(hint.canonicalOrigin + '#' + hash, hint);
-    var n = cidLength(hash);
-    if (n > 5 * 1024 * 1024) return chooser(hash, 'This document is too large to inspect here.');
     say('Looking up this document…');
-    var load = n <= 64 ? Promise.resolve(b64(hash.slice(8))) :
-      fetch(cfg.content + '/' + hash, { credentials: 'omit', referrerPolicy: 'no-referrer' })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(function (b) { return new Uint8Array(b); });
-    return load.then(function (bytes) {
+    return loadCID(hash).then(function (bytes) {
+      if (hint) return go(hint.canonicalOrigin + '#' + hash, hint);
       var type = documentType(bytes);
       var apps = registry.apps.filter(function (a) { return type && a.documentTypes.indexOf(type) >= 0; });
       if (apps.length === 1) return go(apps[0].canonicalOrigin + '#' + hash, apps[0]);
       chooser(hash, type ? 'Document type: ' + type : 'binfire could not tell which app made this document.');
-    }, function () { chooser(hash, 'The document could not be fetched right now.'); });
+    }, function (error) {
+      var messages = {
+        'too-large': 'This document exceeds the size limit or the length in its content ID.',
+        mismatch: 'The downloaded bytes do not match the content ID.',
+        'not-found': 'This document was not found. It may have expired.',
+        unavailable: 'HashBin reports that this document is unavailable.',
+        'rate-limited': 'HashBin is rate limiting requests. Try again later.',
+        'http-error': 'HashBin could not serve this document.'
+      };
+      say('Could not open this document', [messages[error.message] || 'The document could not be fetched and verified right now.']);
+    });
   }
   if (path === 's') {
     return say('Packaged site', ['This link is a packaged static site. Open it in the binfire app to run it offline.',

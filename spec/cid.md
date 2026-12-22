@@ -51,6 +51,10 @@ reading after `cidLength(cid)` bytes and fails if more arrive.
 Ports implement `loadCID(cid, limit, fetch)`, where `fetch` is injectable so
 unit tests can drive it from the fixture `hashbin.json` `fetch` cases.
 
+The static browser fallback for `/c` uses the same loading rules and configured
+document limit before opening an app or offering a chooser, including links
+with an `app` hint. A load failure is shown on the fallback page.
+
 Error codes: `invalid-cid`, `too-large`, `not-found`, `unavailable`,
 `rate-limited`, `http-error`, `mismatch`, `network`.
 

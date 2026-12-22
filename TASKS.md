@@ -91,8 +91,6 @@ Proposed in PLAN.md §9, when binfire needs them.
 One task per declared deviation's plan (AGENTS.md, "Deviations"). When a task is done, remove
 its deviation from AGENTS.md in the same commit.
 
-- [/] Read `/c#<CID>` content on the fallback page with a streaming cap, and verify it before use ^fallback-verify who:claude
-  §6.1, §5.5. `shared/web/index.html` and `404.html` use an unbounded `r.arrayBuffer()` and parse the bytes without verifying the CID's length prefix and SHA-512.
 - [ ] A browser viewer or importer for site manifests, and a browser-openable link sent with every `.binfire` file ^browser-path
   §12.2.1. Deliver it before shipping M5/M6 (PLAN.md §9.3): `^M5-shared` waits on it.
 - [ ] Declare native OAuth Save as a deviation, or move to DBA grants or HashBin Publish ^native-save-auth needs:swift,kotlin,dart,ts
