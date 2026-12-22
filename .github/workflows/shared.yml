@@ -8,5 +8,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/configure.mjs --check
+      - run: node tools/check-spec-literals.mjs
       - run: node tools/check-file-sizes.mjs
       - run: cd tools && node --test test/*.test.mjs

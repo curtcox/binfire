@@ -117,8 +117,9 @@ fix landing in one port.
   See docs/architecture-tool-survey.md. Historical SwiftLint, detekt, ESLint, jscpd and Dart AST probes verified coverage and gaps; the report specifies the shared and per-port checks.
 - [ ] Copy-paste detection in CI, with a ratchet baseline ^clone-check needs:js after:arch-tools-survey
   Within each port and across tools/ and shared/web. Baseline and --update-baseline like check-file-sizes.mjs, so existing clones may shrink but not grow.
-- [/] A check that ports don't hard-code values defined in the spec constants file ^literal-check needs:js after:spec-constants,arch-tools-survey who:claude
+- [x] A check that ports don't hard-code values defined in the spec constants file ^literal-check needs:js after:spec-constants,arch-tools-survey who:claude done:2026-12-21
   A dependency-free tools/ script, run by shared.yml: scan each port's core for literals equal to a spec/constants.json value outside the generated file.
+  Shared CI and tools/check.mjs run tools/check-spec-literals.mjs. All 42 shared tests pass, 90 current sources pass, and the historical snapshot fails on copied constants in all four ports.
 - [ ] Function-length and complexity limits in every port's lint, with a ratchet ^complexity-lint needs:swift,kotlin,dart,ts after:arch-tools-survey
   Would have flagged the large view models (BinfireViewModel.kt, BinfireApp.tsx). File-size limits alone push code to split, not to share.
 - [ ] Flag a change to one port's logic that touches no spec, fixture or other port ^single-port-check needs:js after:arch-tools-survey

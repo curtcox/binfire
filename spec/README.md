@@ -11,6 +11,10 @@ generates constants for each port and the web fallback. `tools/gen-fixtures.mjs`
 uses the same values to generate wire vectors and boundary cases. These values
 are part of the protocol. Fork-specific settings belong in `config/`.
 
+Run `node tools/check-spec-literals.mjs` to check handwritten core and transfer
+sources for copies of the generated constants. The check matches whole string
+and integer literals and uses module or token context for common values.
+
 [link-paths.json](link-paths.json) defines link recognition and HTTPS registration
 for all ports and the web fallback. See [Links and routing](links.md#link-forms).
 

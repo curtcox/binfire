@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const has = cmd => spawnSync('sh', ['-c', `command -v ${cmd}`]).status === 0;
 const javaHome = () => spawnSync('sh', ['-c', '/usr/libexec/java_home -v 17 2>/dev/null']).stdout?.toString().trim();
 const steps = {
-  shared: [['tools', 'node configure.mjs --check'], ['tools', 'node --test test/*.test.mjs']],
+  shared: [['tools', 'node configure.mjs --check'], ['tools', 'node check-spec-literals.mjs'], ['tools', 'node --test test/*.test.mjs']],
   ios: has('swift') ? [['ios/BinfireCore', 'swift test']] : null,
   android: has('java') ? [['android', './gradlew --quiet :core:test :transfer:test']] : null,
   flutter: has('flutter') ? [['flutter', 'flutter test']] : null,
