@@ -103,7 +103,7 @@ From the DRY and module-boundary review of 2026-12-20. Configuration and the pur
 protocol constants, the link-path table and UI flow logic are still written by hand in each port, and
 only convention stops a fix landing in one port.
 
-- [ ] Generate protocol constants from one spec file into every port ^spec-constants needs:js,swift,kotlin,dart,ts
+- [/] Generate protocol constants from one spec file into every port ^spec-constants needs:js,swift,kotlin,dart,ts who:claude
   E.g. spec/constants.json read by configure.mjs, emitted like react-native/src/generated/shared.ts: audio 140-byte limit, BLE label and code digits, link paths, envelope magic. Fixtures assert them; ports drop their literals.
 - [ ] Drive every link-path list from one table, `/oauth` included ^link-paths-table needs:js after:spec-constants
   configure.mjs declares LINK_PATHS (line 23) but lists the AASA components again by hand (57-62), adding /oauth there only. Then the four links classifiers read the generated table.
