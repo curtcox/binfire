@@ -3,7 +3,7 @@ import Foundation
 /// Data-over-sound payload rules (`spec/audio.md`).
 public enum Audio {
     /// ggwave's payload limit in UTF-8 bytes.
-    public static let maxPayloadBytes = 140
+    public static let maxPayloadBytes = ProtocolConstants.audioMaxPayloadBytes
 
     /// True when `text` is at most 140 UTF-8 bytes and routes to `load-cid`,
     /// `open-site`, or `open-app` via an `https://D/a/` link.

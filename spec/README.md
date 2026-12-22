@@ -4,6 +4,13 @@ These documents are the contract that all four ports implement. Where a spec
 and a port disagree, the spec wins. Fix the port, or change the spec and the
 fixtures in the same commit.
 
+[constants.json](constants.json) is the machine-readable source for the link
+path segments, envelope classification keys, audio and BLE limits, and the
+bundle, frame, QR, and site-manifest constants used below. `tools/configure.mjs`
+generates constants for each port and the web fallback. `tools/gen-fixtures.mjs`
+uses the same values to generate wire vectors and boundary cases. These values
+are part of the protocol. Fork-specific settings belong in `config/`.
+
 | Spec | Covers | Fixtures |
 | --- | --- | --- |
 | [registry.md](registry.md) | App registry format and URL matching | `registry.json` |

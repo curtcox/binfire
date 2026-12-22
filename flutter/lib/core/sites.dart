@@ -9,10 +9,11 @@ import 'package:crypto/crypto.dart';
 import 'cid.dart';
 import 'config.dart';
 import 'errors.dart';
+import 'protocol_constants.dart' as protocol;
 import 'text.dart';
 
 /// Largest manifest accepted, in bytes.
-const maxManifestBytes = 1024 * 1024;
+const maxManifestBytes = protocol.siteManifestMaxBytes;
 
 /// One file of a packaged site.
 class SiteFile {
@@ -71,7 +72,7 @@ SiteManifest validateManifest(List<int> bytes, BinfireLimits limits) {
   if (!parsed.ok || json is! Map<String, Object?>) fail(ErrorCodes.badManifest, 'not a UTF-8 JSON object');
 
   // 2.
-  if (json['format'] != 'binfire-site' || json['version'] != 1) {
+  if (json['format'] != protocol.siteManifestFormat || json['version'] != protocol.siteManifestVersion) {
     fail(ErrorCodes.badManifest, 'format/version');
   }
 

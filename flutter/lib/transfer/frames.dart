@@ -7,16 +7,19 @@ import 'dart:typed_data';
 import '../core/cid.dart';
 import '../core/config.dart';
 import '../core/errors.dart';
+import '../core/protocol_constants.dart' as protocol;
 import '../core/text.dart';
 
 /// Frame header length before the CID.
-const frameHeaderBytes = 29;
+const frameHeaderBytes = protocol.frameHeaderBytes;
 
 /// Text prefix of a multi-frame QR code.
-const qrFramePrefix = 'BF1:';
+const qrFramePrefix = protocol.qrFramePrefix;
 
 /// Data chunk size used by multi-frame QR.
-const qrChunkSize = 512;
+const qrChunkSize = protocol.qrChunkBytes;
+
+final _frameMagic = protocol.frameMagic.codeUnits;
 
 /// One decoded chunk frame.
 class Frame {
@@ -61,9 +64,8 @@ Uint8List encodeFrame(Frame f) {
   final cid = f.cid.codeUnits;
   final out = Uint8List(frameHeaderBytes + cid.length + f.data.length);
   final view = ByteData.sublistView(out);
-  out[0] = 0x42; // B
-  out[1] = 0x46; // F
-  out[2] = 1;
+  out.setAll(0, _frameMagic);
+  out[2] = protocol.frameVersion;
   out[3] = 0;
   out.setRange(4, 12, f.id);
   view.setUint32(12, f.index);
@@ -71,8 +73,8 @@ Uint8List encodeFrame(Frame f) {
   view.setUint32(20, f.offset);
   view.setUint32(24, f.total);
   out[28] = cid.length;
-  out.setAll(29, cid);
-  out.setAll(29 + cid.length, f.data);
+  out.setAll(frameHeaderBytes, cid);
+  out.setAll(frameHeaderBytes + cid.length, f.data);
   return out;
 }
 
@@ -105,9 +107,9 @@ List<Uint8List> encodeFrames(List<int> payload, List<int> id, int chunkSize) {
 /// Throws [BinfireException] with `bad-magic`, `bad-version` or `bad-frame`.
 Frame decodeFrame(List<int> data) {
   final b = data is Uint8List ? data : Uint8List.fromList(data);
-  if (b.length < 2 || b[0] != 0x42 || b[1] != 0x46) throw const BinfireException(ErrorCodes.badMagic);
+  if (b.length < 2 || b[0] != _frameMagic[0] || b[1] != _frameMagic[1]) throw const BinfireException(ErrorCodes.badMagic);
   if (b.length < 4) throw const BinfireException(ErrorCodes.badFrame, 'truncated');
-  if (b[2] != 1 || b[3] != 0) throw const BinfireException(ErrorCodes.badVersion);
+  if (b[2] != protocol.frameVersion || b[3] != 0) throw const BinfireException(ErrorCodes.badVersion);
   if (b.length < frameHeaderBytes) throw const BinfireException(ErrorCodes.badFrame, 'truncated');
   final view = ByteData.sublistView(b);
   final index = view.getUint32(12);

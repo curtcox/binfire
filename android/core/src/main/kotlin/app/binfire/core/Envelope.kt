@@ -3,7 +3,7 @@ package app.binfire.core
 /** HashBin document envelopes (`spec/state.md`, "Envelopes"). */
 object Envelope {
     /** Key returned for a document that is a JSON string. */
-    const val SOURCE = "source"
+    const val SOURCE = ProtocolConstants.envelopeSourceType
 
     /**
      * The envelope key of a document: `"<format>:<type>"`, `"<format>"`,
@@ -18,8 +18,8 @@ object Envelope {
         }
         if (value is String) return SOURCE
         val obj = value.asJsonObject() ?: return null
-        val format = obj["format"] as? String ?: return null
-        val type = obj["type"] as? String
+        val format = obj[ProtocolConstants.envelopeFormatField] as? String ?: return null
+        val type = obj[ProtocolConstants.envelopeTypeField] as? String
         return if (type != null) "$format:$type" else format
     }
 

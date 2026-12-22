@@ -27,7 +27,7 @@ public enum ScanResult: Equatable, Sendable {
 /// reassembles `BF1:` multi-frame transfers (`spec/qr.md`).
 public struct ScanSession: Sendable {
     /// The longest base64url text after `BF1:` that is decoded.
-    public static let maxFrameText = 2048
+    public static let maxFrameText = ProtocolConstants.qrMaxFrameBase64Chars
 
     public let links: Links
     private var current: Reassembler?

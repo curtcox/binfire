@@ -30,7 +30,7 @@
 (function () {
   'use strict';
   addEventListener('hashchange', function () { location.reload(); });
-  var cfg = window.BINFIRE_CONFIG, registry = window.BINFIRE_REGISTRY;
+  var cfg = window.BINFIRE_CONFIG, registry = window.BINFIRE_REGISTRY, protocol = window.BINFIRE_PROTOCOL;
   var main = document.getElementById('main');
   var path = location.pathname.replace(/^\/+|\/+$/g, '');
   var hash = location.hash.slice(1);
@@ -128,9 +128,11 @@
   function documentType(bytes) {
     try {
       var v = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-      if (typeof v === 'string') return 'source';
-      if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.format !== 'string') return null;
-      return typeof v.type === 'string' ? v.format + ':' + v.type : v.format;
+      if (typeof v === 'string') return protocol.envelopeSourceType;
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+      var format = v[protocol.envelopeFormatField], type = v[protocol.envelopeTypeField];
+      if (typeof format !== 'string') return null;
+      return typeof type === 'string' ? format + ':' + type : format;
     } catch (e) { return null; }
   }
   function go(target, app) {
@@ -146,19 +148,19 @@
   }
 
   var parts = path.split('/');
-  if (parts[0] === 'a' && parts.length === 2) {
+  if (parts[0] === protocol.linkAppPath && parts.length === 2) {
     var app = bySlug(parts[1]);
     if (!app) return say('Unknown app', ['binfire does not know an app called “' + parts[1] + '”.']);
     var raw = location.href.slice(location.href.indexOf(location.pathname) + location.pathname.length);
     return go(app.canonicalOrigin + raw, app);
   }
-  if (path === 'open') {
+  if (path === protocol.linkOpenPath) {
     var u = new URLSearchParams(hash).get('u');
     var target = u && appForURL(u);
     if (target) return go(u, target);
     return say('Not a registered app link', [u ? el('p', { class: 'url' }, u) : 'This link is missing its target.', 'binfire only forwards links to apps it knows, so this one was not opened.']);
   }
-  if (path === 'c') {
+  if (path === protocol.linkCidPath) {
     if (!isCID(hash)) return say('Broken link', ['This HashBin link does not contain a valid content ID.']);
     var hint = bySlug(query.get('app') || '');
     say('Looking up this document…');
@@ -180,11 +182,11 @@
       say('Could not open this document', [messages[error.message] || 'The document could not be fetched and verified right now.']);
     });
   }
-  if (path === 's') {
+  if (path === protocol.linkSitePath) {
     return say('Packaged site', ['This link is a packaged static site. Open it in the binfire app to run it offline.',
       isCID(hash) ? link(cfg.content + '/' + hash, 'View the site manifest') : 'This link does not contain a valid content ID.']);
   }
-  if (path === 'oauth') {
+  if (path === protocol.linkOAuthPath) {
     return say('Return to binfire', ['Sign-in finished. If binfire did not open by itself, switch back to it now.']);
   }
   if (path !== '') say('Unknown link', ['This binfire link is not one this page understands.']);

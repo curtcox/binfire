@@ -124,9 +124,9 @@ class Links(val registry: Registry, val config: BinfireConfig) {
         val m = registry.match(u) ?: return null
         val basePath = ParsedUrl.parse(m.base)?.path
         return if (m.isCanonical && u.path == basePath && isUriSafe(u.rawQuery) && isUriSafe(u.rawFragment)) {
-            "https://${config.linkDomain}/a/${m.app.slug}${u.querySuffix}${u.fragmentSuffix}"
+            "https://${config.linkDomain}/${ProtocolConstants.linkAppPath}/${m.app.slug}${u.querySuffix}${u.fragmentSuffix}"
         } else {
-            "https://${config.linkDomain}/open#u=${encodeURIComponent(url)}"
+            "https://${config.linkDomain}/${ProtocolConstants.linkOpenPath}#u=${encodeURIComponent(url)}"
         }
     }
 
@@ -151,15 +151,15 @@ class Links(val registry: Registry, val config: BinfireConfig) {
 
     /** `https://D/c#<cid>`, or `https://D/c?app=<slug>#<cid>` with a hint. */
     fun makeCidLink(cid: String, slug: String? = null): String =
-        "https://${config.linkDomain}/c" + (slug?.let { "?app=${encodeURIComponent(it)}" } ?: "") + "#$cid"
+        "https://${config.linkDomain}/${ProtocolConstants.linkCidPath}" + (slug?.let { "?app=${encodeURIComponent(it)}" } ?: "") + "#$cid"
 
     /** `https://D/s#<cid>` for a site manifest. */
-    fun makeSiteLink(cid: String): String = "https://${config.linkDomain}/s#$cid"
+    fun makeSiteLink(cid: String): String = "https://${config.linkDomain}/${ProtocolConstants.linkSitePath}#$cid"
 
     /** True when [text] (trimmed) is an `https://D/a/…` link. Used by audio payload rules. */
     fun isHttpsAppLink(text: String): Boolean {
         val u = ParsedUrl.parse(trimAsciiWhitespace(text)) ?: return false
-        return u.scheme == "https" && isBinfireLink(u) && linkPath(u).split('/').firstOrNull() == "a"
+        return u.scheme == "https" && isBinfireLink(u) && linkPath(u).split('/').firstOrNull() == ProtocolConstants.linkAppPath
     }
 
     private fun isBinfireLink(u: ParsedUrl): Boolean =
@@ -172,13 +172,13 @@ class Links(val registry: Registry, val config: BinfireConfig) {
         val path = linkPath(u)
         val segments = path.split('/')
         return when {
-            segments.size == 2 && segments[0] == "a" -> {
+            segments.size == 2 && segments[0] == ProtocolConstants.linkAppPath -> {
                 val app = registry.app(segments[1]) ?: return Route.Error(BinfireError.UNKNOWN_APP)
                 val target = app.canonicalOrigin + u.querySuffix + u.fragmentSuffix
                 val tu = ParsedUrl.parse(target) ?: return Route.Error(BinfireError.BAD_LINK)
                 openApp(app, target, tu)
             }
-            path == "open" -> {
+            path == ProtocolConstants.linkOpenPath -> {
                 val fragment = u.rawFragment ?: return Route.Error(BinfireError.BAD_LINK)
                 val target = QueryParams.parse(fragment, stripLeadingQuestionMark = true)["u"]
                     ?: return Route.Error(BinfireError.BAD_LINK)
@@ -186,17 +186,17 @@ class Links(val registry: Registry, val config: BinfireConfig) {
                 val m = registry.match(tu) ?: return Route.ShowText(target)
                 openApp(m.app, target, tu)
             }
-            path == "c" -> {
+            path == ProtocolConstants.linkCidPath -> {
                 val cid = u.rawFragment?.takeIf { Cid.isCid(it) } ?: return Route.Error(BinfireError.INVALID_CID)
                 val hint = u.queryParams["app"]?.takeIf { registry.app(it) != null }
                 Route.LoadCid(cid, hint)
             }
-            path == "s" -> {
+            path == ProtocolConstants.linkSitePath -> {
                 val cid = u.rawFragment?.takeIf { Cid.isCid(it) } ?: return Route.Error(BinfireError.INVALID_CID)
                 Route.OpenSite(cid)
             }
             // Custom scheme only: how share extensions hand text to the app. Not recursive.
-            path == "share" && u.scheme in customSchemes && allowShare -> {
+            path == ProtocolConstants.linkSharePath && u.scheme in customSchemes && allowShare -> {
                 val fragment = u.rawFragment ?: return Route.Error(BinfireError.BAD_LINK)
                 val text = QueryParams.parse(fragment, stripLeadingQuestionMark = true)["t"]
                     ?: return Route.Error(BinfireError.BAD_LINK)

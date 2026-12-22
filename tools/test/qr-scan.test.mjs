@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as R from '../lib/ref.mjs';
+import { protocol } from '../lib/protocol.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const qr = JSON.parse(readFileSync(join(root, 'shared/fixtures/qr.json'), 'utf8'));
@@ -14,13 +15,15 @@ const MAX = JSON.parse(readFileSync(join(root, 'config/binfire.config.json'), 'u
 
 class FrameError extends Error {}
 function decodeFrame(b) {
-  if (b.length < 2 || b[0] !== 0x42 || b[1] !== 0x46) throw new FrameError('bad-magic');
-  if (b.length < 29) throw new FrameError('bad-frame');
-  if (b[2] !== 1 || b[3] !== 0) throw new FrameError('bad-version');
+  const { frameMagic, frameHeaderBytes, frameVersion } = protocol;
+  if (b.subarray(0, frameMagic.length).toString('latin1') !== frameMagic) throw new FrameError('bad-magic');
+  if (b.length < frameHeaderBytes) throw new FrameError('bad-frame');
+  if (b[2] !== frameVersion || b[3] !== 0) throw new FrameError('bad-version');
   const cidLen = b[28];
-  if (cidLen < 8 || cidLen > 94 || b.length < 29 + cidLen) throw new FrameError('bad-frame');
+  const dataOffset = frameHeaderBytes + cidLen;
+  if (cidLen < 8 || cidLen > 94 || b.length < dataOffset) throw new FrameError('bad-frame');
   const f = { id: b.subarray(4, 12).toString('hex'), index: b.readUInt32BE(12), count: b.readUInt32BE(16), offset: b.readUInt32BE(20),
-    total: b.readUInt32BE(24), cid: b.subarray(29, 29 + cidLen).toString('latin1'), data: b.subarray(29 + cidLen) };
+    total: b.readUInt32BE(24), cid: b.subarray(frameHeaderBytes, dataOffset).toString('latin1'), data: b.subarray(dataOffset) };
   if (f.index >= f.count || f.count > Math.max(1, f.total) || f.offset + f.data.length > f.total || !R.isCID(f.cid) || f.total !== R.cidLength(f.cid)) throw new FrameError('bad-frame');
   return f;
 }
@@ -29,9 +32,9 @@ class Session {
   cur = null;
   accept(text) {
     const t = text.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '');
-    if (!t.startsWith('BF1:')) return { kind: 'route' };
-    const rest = t.slice(4);
-    const bytes = rest.length > 2048 ? null : R.decode64url(rest);
+    if (!t.startsWith(protocol.qrFramePrefix)) return { kind: 'route' };
+    const rest = t.slice(protocol.qrFramePrefix.length);
+    const bytes = rest.length > protocol.qrMaxFrameBase64Chars ? null : R.decode64url(rest);
     if (!bytes) return { kind: 'frame-error', error: 'bad-frame' };
     let f;
     try { f = decodeFrame(bytes); } catch (e) { return { kind: 'frame-error', error: e.message }; }

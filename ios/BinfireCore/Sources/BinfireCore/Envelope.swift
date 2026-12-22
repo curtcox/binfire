@@ -8,10 +8,10 @@ public enum Envelope {
         guard let text = decodeUTF8Strict(bytes),
               let value = try? JSONValue.parse(Data(text.utf8)) else { return nil }
         switch value {
-        case .string: return "source"
+        case .string: return ProtocolConstants.envelopeSourceType
         case .object(let o):
-            guard case .string(let format)? = o["format"] else { return nil }
-            if case .string(let type)? = o["type"] { return "\(format):\(type)" }
+            guard case .string(let format)? = o[ProtocolConstants.envelopeFormatField] else { return nil }
+            if case .string(let type)? = o[ProtocolConstants.envelopeTypeField] { return "\(format):\(type)" }
             return format
         default: return nil
         }

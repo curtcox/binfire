@@ -5,6 +5,7 @@ import app.binfire.core.BinfireConfig
 import app.binfire.core.BinfireError
 import app.binfire.core.BinfireException
 import app.binfire.core.Links
+import app.binfire.core.ProtocolConstants
 import app.binfire.core.Route
 import java.security.SecureRandom
 
@@ -57,7 +58,7 @@ class ScanSession(private val links: Links, private val limits: BinfireConfig.Li
 
     companion object {
         /** Longest base64url part of a `BF1:` text that is decoded. */
-        const val MAX_FRAME_BASE64 = 2048
+        const val MAX_FRAME_BASE64 = ProtocolConstants.qrMaxFrameBase64Chars
     }
 }
 

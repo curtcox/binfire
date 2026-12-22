@@ -22,7 +22,7 @@ data class SiteManifest(
 /** Packaged static sites: manifest validation, paths and site IDs. */
 object Sites {
     /** Largest manifest accepted, in bytes. */
-    const val MAX_MANIFEST_BYTES = 1024 * 1024
+    const val MAX_MANIFEST_BYTES = ProtocolConstants.siteManifestMaxBytes
 
     private const val MAX_NAME = 200
     private const val MAX_TYPE = 100
@@ -37,7 +37,7 @@ object Sites {
         val text = Utf8.decodeStrict(bytes) ?: fail(BinfireError.BAD_MANIFEST, "not UTF-8")
         val root = Json.parseObject(text) ?: fail(BinfireError.BAD_MANIFEST, "not a JSON object")
         // 2. Format and version.
-        if (root["format"] != "binfire-site" || root["version"].asJsonInteger() != 1L) fail(BinfireError.BAD_MANIFEST, "format or version")
+        if (root["format"] != ProtocolConstants.siteManifestFormat || root["version"].asJsonInteger() != ProtocolConstants.siteManifestVersion.toLong()) fail(BinfireError.BAD_MANIFEST, "format or version")
         // 3. Name.
         val name = root["name"] as? String
         if (name.isNullOrEmpty() || name.codePointCount(0, name.length) > MAX_NAME) fail(BinfireError.BAD_MANIFEST, "name")

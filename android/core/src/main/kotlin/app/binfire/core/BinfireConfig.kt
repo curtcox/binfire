@@ -20,7 +20,7 @@ data class BinfireConfig(
      */
     val ownScheme: String = "",
     /** OAuth redirect URI: `<ownScheme>://oauth`, as `tools/configure.mjs` writes it. */
-    val oauthRedirect: String = "${ownScheme.ifEmpty { scheme }}://oauth",
+    val oauthRedirect: String = "${ownScheme.ifEmpty { scheme }}://${ProtocolConstants.linkOAuthPath}",
 ) {
     /** HashBin endpoints. [content] is the CID content base, for example `https://256t.us`. */
     data class HashBin(val api: String, val content: String, val clientId: String = "", val maxCostCents: Long = DEFAULT_MAX_COST_CENTS) {
@@ -79,7 +79,7 @@ data class BinfireConfig(
                     maxTransferBytes = limits.long("maxTransferBytes"),
                 ),
                 ownScheme = ownScheme,
-                oauthRedirect = root["oauthRedirect"] as? String ?: "${ownScheme.ifEmpty { scheme }}://oauth",
+                oauthRedirect = root["oauthRedirect"] as? String ?: "${ownScheme.ifEmpty { scheme }}://${ProtocolConstants.linkOAuthPath}",
             )
         }
 

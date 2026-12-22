@@ -3,7 +3,10 @@ package app.binfire.transfer
 import app.binfire.core.Base64Url
 import app.binfire.core.BinfireError
 import app.binfire.core.Cid
+import app.binfire.core.ProtocolConstants
 import app.binfire.core.Qr
+
+private val frameMagic = ProtocolConstants.frameMagic.toByteArray(Charsets.US_ASCII)
 
 /**
  * One chunk frame (`spec/transfer.md`, "Chunk frames"). The uint32 fields are
@@ -27,8 +30,7 @@ class Frame(
         val c = cid.toByteArray(Charsets.US_ASCII)
         require(c.size in 8..94) { "cid length" }
         val out = ByteArray(Frames.HEADER_BYTES + c.size + data.size)
-        out[0] = 'B'.code.toByte()
-        out[1] = 'F'.code.toByte()
+        frameMagic.copyInto(out)
         out[2] = Frames.VERSION.toByte()
         out[3] = 0
         for (i in 0 until 8) out[4 + i] = (id ushr (8 * (7 - i))).toByte()
@@ -45,13 +47,13 @@ class Frame(
 
 /** Chunk frame encoding and decoding, plus the `BF1:` QR text form. */
 object Frames {
-    const val VERSION = 1
+    const val VERSION = ProtocolConstants.frameVersion
 
     /** Fixed header size before the CID. */
-    const val HEADER_BYTES = 29
+    const val HEADER_BYTES = ProtocolConstants.frameHeaderBytes
 
     /** Data chunk size for multi-frame QR. */
-    const val QR_CHUNK_SIZE = 512
+    const val QR_CHUNK_SIZE = ProtocolConstants.qrChunkBytes
 
     /** Prefix of a multi-frame QR text. */
     const val QR_PREFIX = Qr.FRAME_PREFIX
@@ -71,7 +73,7 @@ object Frames {
 
     /** Parses and checks one frame (`decodeFrame`). Throws `BinfireException`. */
     fun decode(bytes: ByteArray): Frame {
-        if (bytes.size < 2 || bytes[0] != 'B'.code.toByte() || bytes[1] != 'F'.code.toByte()) bad(BinfireError.BAD_MAGIC)
+        if (bytes.size < frameMagic.size || !frameMagic.indices.all { bytes[it] == frameMagic[it] }) bad(BinfireError.BAD_MAGIC)
         if (bytes.size >= 3 && bytes[2].toInt() != VERSION) bad(BinfireError.BAD_VERSION)
         if (bytes.size >= 4 && bytes[3].toInt() != 0) bad(BinfireError.BAD_VERSION)
         if (bytes.size < HEADER_BYTES) bad(BinfireError.BAD_FRAME, "truncated header")
@@ -101,7 +103,7 @@ object Frames {
 
     /** The frame bytes of a `BF1:` text. Throws `bad-frame` when it is not one. */
     fun fromQrText(text: String): ByteArray {
-        if (!isQrText(text)) bad(BinfireError.BAD_FRAME, "not a BF1: text")
+        if (!isQrText(text)) bad(BinfireError.BAD_FRAME, "not a $QR_PREFIX text")
         return Base64Url.decode(text.substring(QR_PREFIX.length)) ?: bad(BinfireError.BAD_FRAME, "bad base64url")
     }
 

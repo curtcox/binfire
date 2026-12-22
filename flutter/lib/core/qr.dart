@@ -4,14 +4,15 @@ library;
 import 'package:qr/qr.dart';
 
 import 'text.dart';
+import 'protocol_constants.dart' as protocol;
 
 export 'package:qr/qr.dart' show QrErrorCorrectLevel;
 
 /// Largest UTF-8 size that fits QR version 20-L.
-const qrOkMaxBytes = 858;
+const qrOkMaxBytes = protocol.qrOkMaxBytes;
 
 /// Largest UTF-8 size that fits QR version 40-L.
-const qrDenseMaxBytes = 2953;
+const qrDenseMaxBytes = protocol.qrDenseMaxBytes;
 
 /// How a link can be shown as a single QR code.
 enum QrPlan {

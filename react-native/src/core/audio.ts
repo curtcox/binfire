@@ -1,11 +1,12 @@
 // Data-over-sound payload rules (spec/audio.md).
+import { protocol } from '../generated/protocol';
 import { utf8Length } from './bytes';
 import { defaultContext, type BinfireContext } from './config';
 import { binfireLinkPath, route, trimAsciiWhitespace } from './links';
 import { parseUrl } from './url';
 
 /** ggwave's payload limit in bytes. */
-export const MAX_AUDIO_PAYLOAD_BYTES = 140;
+export const MAX_AUDIO_PAYLOAD_BYTES = protocol.audioMaxPayloadBytes;
 
 /**
  * True when `text` may be sent over audio: at most 140 UTF-8 bytes, and it
@@ -19,5 +20,5 @@ export function audioPayloadOK(text: string, ctx: BinfireContext = defaultContex
   const url = parseUrl(trimAsciiWhitespace(text));
   if (!url || url.scheme !== 'https') return false;
   const path = binfireLinkPath(url, ctx);
-  return path !== null && path.startsWith('a/');
+  return path !== null && path.startsWith(`${protocol.linkAppPath}/`);
 }

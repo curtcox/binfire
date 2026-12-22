@@ -1,4 +1,5 @@
 // Scan session and multi-frame QR send (spec/qr.md "Scanning", "Multi-frame QR").
+import { protocol } from '../generated/protocol';
 import { base64urlDecode } from '../core/cid';
 import { defaultContext, type BinfireContext } from '../core/config';
 import { bytesEqual } from '../core/bytes';
@@ -8,7 +9,7 @@ import { encodeBundle } from './bundle';
 import { decodeFrame, encodeFrames, frameToQrText, QR_CHUNK_SIZE, QR_FRAME_PREFIX, Reassembler } from './frames';
 
 /** Longest base64url part of a `BF1:` text a scan accepts. */
-export const MAX_FRAME_TEXT_CHARS = 2048;
+export const MAX_FRAME_TEXT_CHARS = protocol.qrMaxFrameBase64Chars;
 
 /** What `ScanSession.accept` returns for one decoded text. */
 export type ScanResult =

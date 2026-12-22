@@ -13,9 +13,9 @@ public enum QRPlan: String, Sendable, CaseIterable {
 /// QR code planning.
 public enum QR {
     /// Largest UTF-8 byte count that fits version 20-L in byte mode.
-    public static let okMax = 858
+    public static let okMax = ProtocolConstants.qrOkMaxBytes
     /// Largest UTF-8 byte count that fits version 40-L in byte mode.
-    public static let denseMax = 2953
+    public static let denseMax = ProtocolConstants.qrDenseMaxBytes
 
     /// The plan for a link of `bytes` UTF-8 bytes.
     public static func qrPlan(bytes: Int) -> QRPlan {

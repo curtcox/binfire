@@ -2,10 +2,11 @@
 library;
 
 import 'links.dart';
+import 'protocol_constants.dart' as protocol;
 import 'text.dart';
 
 /// Largest audio payload in UTF-8 bytes (ggwave's limit).
-const maxAudioPayloadBytes = 140;
+const maxAudioPayloadBytes = protocol.audioMaxPayloadBytes;
 
 /// Whether [text] may be sent over audio: at most 140 UTF-8 bytes, and it
 /// routes to `load-cid`, `open-site`, or `open-app` via an `https://D/a/` link.

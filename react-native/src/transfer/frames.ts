@@ -1,15 +1,17 @@
 // Chunk frames and reassembly (spec/transfer.md, "Chunk frames").
+import { protocol } from '../generated/protocol';
 import { asciiBytes, bytesEqual, concatBytes } from '../core/bytes';
 import { base64urlDecode, base64urlEncode, cidLength, computeCid, isCid, verify } from '../core/cid';
 import { BinfireError } from '../core/errors';
 
-export const FRAME_VERSION = 1;
-export const FRAME_HEADER_BYTES = 29;
+const FRAME_MAGIC = asciiBytes(protocol.frameMagic);
+export const FRAME_VERSION = protocol.frameVersion;
+export const FRAME_HEADER_BYTES = protocol.frameHeaderBytes;
 export const FRAME_ID_BYTES = 8;
 /** Prefix of a multi-frame QR text. */
-export const QR_FRAME_PREFIX = 'BF1:';
+export const QR_FRAME_PREFIX = protocol.qrFramePrefix;
 /** Data chunk size for multi-frame QR. */
-export const QR_CHUNK_SIZE = 512;
+export const QR_CHUNK_SIZE = protocol.qrChunkBytes;
 
 /** One decoded chunk frame. */
 export interface Frame {
@@ -38,8 +40,7 @@ export function encodeFrame(frame: Frame): Uint8Array {
   if (frame.id.length !== FRAME_ID_BYTES) throw new RangeError('frame id must be 8 bytes');
   const cid = asciiBytes(frame.cid);
   const head = new Uint8Array(FRAME_HEADER_BYTES);
-  head[0] = 0x42; // B
-  head[1] = 0x46; // F
+  head.set(FRAME_MAGIC);
   head[2] = FRAME_VERSION;
   head[3] = 0;
   head.set(frame.id, 4);
@@ -78,8 +79,7 @@ export function encodeFrames(
  */
 export function decodeFrame(bytes: Uint8Array): Frame {
   const bad = (why: string) => new BinfireError('bad-frame', why);
-  if (bytes.length < 2) throw new BinfireError('bad-magic');
-  if (bytes[0] !== 0x42 || bytes[1] !== 0x46) throw new BinfireError('bad-magic');
+  if (!bytesEqual(bytes.subarray(0, FRAME_MAGIC.length), FRAME_MAGIC)) throw new BinfireError('bad-magic');
   if (bytes.length < 4) throw bad('truncated');
   if (bytes[2] !== FRAME_VERSION || bytes[3] !== 0) throw new BinfireError('bad-version');
   if (bytes.length < FRAME_HEADER_BYTES) throw bad('truncated header');

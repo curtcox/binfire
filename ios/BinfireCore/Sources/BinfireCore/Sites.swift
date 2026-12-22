@@ -27,7 +27,7 @@ public struct SiteManifest: Equatable, Sendable {
 /// Packaged static sites: manifest validation, paths and site IDs.
 public enum Sites {
     /// Manifests larger than this are rejected before parsing.
-    public static let maxManifestBytes = 1 << 20
+    public static let maxManifestBytes = ProtocolConstants.siteManifestMaxBytes
 
     /// Validates manifest bytes in the order `spec/site-manifest.md` lists,
     /// throwing the first failing check's code.
@@ -37,7 +37,8 @@ public enum Sites {
               let root = try? JSONValue.parse(Data(text.utf8)), case .object(let o) = root
         else { throw BinfireError.badManifest }
         // 2.
-        guard o["format"] == .string("binfire-site"), o["version"] == .number(1) else { throw BinfireError.badManifest }
+        guard o["format"] == .string(ProtocolConstants.siteManifestFormat),
+              o["version"] == .number(Double(ProtocolConstants.siteManifestVersion)) else { throw BinfireError.badManifest }
         // 3.
         guard case .string(let name)? = o["name"], !name.isEmpty, name.unicodeScalars.count <= 200 else { throw BinfireError.badManifest }
         // 4.

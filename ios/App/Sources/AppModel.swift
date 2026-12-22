@@ -132,7 +132,7 @@ final class AppModel: ObservableObject {
         if config.hashbinClientId.isEmpty {
             self.hashbin = nil
         } else {
-            let redirect = (config.ownScheme.isEmpty ? config.scheme : config.ownScheme) + "://oauth"
+            let redirect = (config.ownScheme.isEmpty ? config.scheme : config.ownScheme) + "://\(ProtocolConstants.linkOAuthPath)"
             self.hashbin = HashBinClient(api: config.hashbinAPI, clientId: config.hashbinClientId, redirectURI: redirect,
                                          transport: URLSessionTransport(), store: KeychainTokenStore())
         }
@@ -160,7 +160,7 @@ final class AppModel: ObservableObject {
             return
         }
         // OAuth callbacks belong to the auth session, never to route().
-        if let scheme = url.scheme?.lowercased(), scheme == config.ownScheme, url.host == "oauth" { return }
+        if let scheme = url.scheme?.lowercased(), scheme == config.ownScheme, url.host == ProtocolConstants.linkOAuthPath { return }
         open(url.absoluteString)
     }
 

@@ -17,13 +17,13 @@ enum class QrPlan(val code: String) {
 /** QR sizing rules (`spec/qr.md`). */
 object Qr {
     /** Largest byte count for [QrPlan.OK]. */
-    const val OK_MAX = 858
+    const val OK_MAX = ProtocolConstants.qrOkMaxBytes
 
     /** Largest byte count for [QrPlan.DENSE]. */
-    const val DENSE_MAX = 2953
+    const val DENSE_MAX = ProtocolConstants.qrDenseMaxBytes
 
     /** Prefix of multi-frame QR texts. */
-    const val FRAME_PREFIX = "BF1:"
+    const val FRAME_PREFIX = ProtocolConstants.qrFramePrefix
 
     /** The plan for a link of [bytes] UTF-8 bytes. */
     fun plan(bytes: Long): QrPlan = when {

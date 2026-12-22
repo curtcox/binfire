@@ -64,7 +64,7 @@ public struct BinfireConfig: Equatable, Sendable {
                 bleControlCharacteristicUUID: String = "6b1f0002-5b6e-4d1a-9f2e-62696e666972",
                 bleDataCharacteristicUUID: String = "6b1f0003-5b6e-4d1a-9f2e-62696e666972",
                 limits: BinfireLimits = .default,
-                oauthRedirect: String = "binfire://oauth") {
+                oauthRedirect: String = "binfire://\(ProtocolConstants.linkOAuthPath)") {
         self.appName = appName
         self.linkDomain = linkDomain
         self.scheme = scheme

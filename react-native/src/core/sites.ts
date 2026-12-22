@@ -1,12 +1,13 @@
 // Packaged static sites (spec/site-manifest.md).
 import { sha256 } from '@noble/hashes/sha2.js';
+import { protocol } from '../generated/protocol';
 import { asciiBytes, codePointLength, utf8Decode, utf8Length } from './bytes';
 import { cidLength, isCid } from './cid';
 import type { Limits } from './config';
 import { BinfireError } from './errors';
 
 /** Largest manifest accepted, in bytes. */
-export const MAX_MANIFEST_BYTES = 1024 * 1024;
+export const MAX_MANIFEST_BYTES = protocol.siteManifestMaxBytes;
 
 export type SiteLimits = Pick<Limits, 'maxSiteFiles' | 'maxSiteFileBytes' | 'maxSiteTotalBytes'>;
 
@@ -18,8 +19,8 @@ export interface SiteFile {
 
 /** A validated manifest. `files` has no prototype, so any path is a safe key. */
 export interface SiteManifest {
-  format: 'binfire-site';
-  version: 1;
+  format: typeof protocol.siteManifestFormat;
+  version: typeof protocol.siteManifestVersion;
   name: string;
   entry: string;
   files: Readonly<Record<string, SiteFile>>;
@@ -66,7 +67,7 @@ export function validateManifest(bytes: Uint8Array, limits: SiteLimits): SiteMan
   if (!isObject(doc)) throw new BinfireError('bad-manifest', 'not an object');
 
   // 2. Format and version.
-  if (doc.format !== 'binfire-site' || doc.version !== 1) throw new BinfireError('bad-manifest', 'format');
+  if (doc.format !== protocol.siteManifestFormat || doc.version !== protocol.siteManifestVersion) throw new BinfireError('bad-manifest', 'format');
 
   // 3. Name.
   const name = doc.name;
@@ -121,8 +122,8 @@ export function validateManifest(bytes: Uint8Array, limits: SiteLimits): SiteMan
   if (source !== undefined && !isObject(source)) throw new BinfireError('bad-manifest', 'source');
 
   return {
-    format: 'binfire-site',
-    version: 1,
+    format: protocol.siteManifestFormat,
+    version: protocol.siteManifestVersion,
     name,
     entry,
     files: out,

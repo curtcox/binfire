@@ -99,7 +99,8 @@ public struct TransferFrame: Equatable, Sendable {
 
     /// The frame's wire bytes.
     public var encoded: Data {
-        var out = Data([0x42, 0x46, 1, 0])
+        var out = Data(ProtocolConstants.frameMagic.utf8)
+        out.append(contentsOf: [UInt8(ProtocolConstants.frameVersion), 0])
         var idBytes = [UInt8](id.prefix(8))
         while idBytes.count < 8 { idBytes.append(0) }
         out.append(contentsOf: idBytes)
@@ -114,17 +115,17 @@ public struct TransferFrame: Equatable, Sendable {
 
 /// Bundles, chunk frames and QR text frames (`spec/transfer.md`).
 public enum Transfer {
-    public static let bundleMagic = Data("BFB1".utf8)
-    public static let maxHeaderLength = 1_048_576
-    public static let maxNameLength = 200
+    public static let bundleMagic = Data(ProtocolConstants.bundleMagic.utf8)
+    public static let maxHeaderLength = ProtocolConstants.bundleMaxHeaderBytes
+    public static let maxNameLength = ProtocolConstants.bundleMaxNameLength
     /// QR text frame prefix.
-    public static let qrPrefix = "BF1:"
+    public static let qrPrefix = ProtocolConstants.qrFramePrefix
     /// The chunk size multi-frame QR uses.
-    public static let qrChunkSize = 512
+    public static let qrChunkSize = ProtocolConstants.qrChunkBytes
     /// MIME type of `.binfire` files.
-    public static let mimeType = "application/vnd.binfire.bundle"
+    public static let mimeType = ProtocolConstants.bundleMimeType
     /// UTI of `.binfire` files.
-    public static let uti = "app.binfire.bundle"
+    public static let uti = ProtocolConstants.bundleUti
 
     // MARK: bundles
 
@@ -154,7 +155,7 @@ public enum Transfer {
         guard d.count >= 4, d.prefix(4) == bundleMagic else { throw BinfireError.badMagic }
         guard d.count >= 8 else { throw BinfireError.badBundle }
         let hlen = Int(readUInt32BE(d, 4))
-        guard hlen >= 2, hlen <= maxHeaderLength, d.count >= 8 + hlen else { throw BinfireError.badBundle }
+        guard hlen >= ProtocolConstants.bundleMinHeaderBytes, hlen <= maxHeaderLength, d.count >= 8 + hlen else { throw BinfireError.badBundle }
         // 2.
         guard let headerText = decodeUTF8Strict(d.subdata(in: 8..<(8 + hlen))),
               let headerValue = try? JSONValue.parse(Data(headerText.utf8)),
@@ -247,20 +248,21 @@ public enum Transfer {
     /// Parses one frame, failing with `bad-magic`, `bad-version` or `bad-frame`.
     public static func decodeFrame(_ bytes: Data) throws -> TransferFrame {
         let b = Data(bytes)
-        guard b.count >= 2, b[0] == 0x42, b[1] == 0x46 else { throw BinfireError.badMagic }
+        guard b.starts(with: ProtocolConstants.frameMagic.utf8) else { throw BinfireError.badMagic }
         guard b.count >= 4 else { throw BinfireError.badFrame }
-        guard b[2] == 1, b[3] == 0 else { throw BinfireError.badVersion }
-        guard b.count >= 29 else { throw BinfireError.badFrame }
+        guard b[2] == UInt8(ProtocolConstants.frameVersion), b[3] == 0 else { throw BinfireError.badVersion }
+        let headerLength = ProtocolConstants.frameHeaderBytes
+        guard b.count >= headerLength else { throw BinfireError.badFrame }
         let cidLen = Int(b[28])
-        guard (8...94).contains(cidLen), b.count >= 29 + cidLen else { throw BinfireError.badFrame }
+        guard (8...94).contains(cidLen), b.count >= headerLength + cidLen else { throw BinfireError.badFrame }
         let index = Int(readUInt32BE(b, 12))
         let count = Int(readUInt32BE(b, 16))
         let offset = Int(readUInt32BE(b, 20))
         let total = Int(readUInt32BE(b, 24))
-        let cidBytes = b.subdata(in: 29..<(29 + cidLen))
+        let cidBytes = b.subdata(in: headerLength..<(headerLength + cidLen))
         guard cidBytes.allSatisfy({ $0 < 0x80 }), case let cid = String(decoding: cidBytes, as: UTF8.self),
               CID.isCID(cid), CID.cidLength(cid) == total else { throw BinfireError.badFrame }
-        let data = b.subdata(in: (29 + cidLen)..<b.count)
+        let data = b.subdata(in: (headerLength + cidLen)..<b.count)
         guard index < count, count <= max(1, total), offset + data.count <= total else { throw BinfireError.badFrame }
         return TransferFrame(id: b.subdata(in: 4..<12), index: index, count: count, offset: offset,
                              total: total, cid: cid, data: data)

@@ -8,12 +8,13 @@ import 'dart:typed_data';
 import '../core/cid.dart';
 import '../core/errors.dart';
 import '../core/links.dart';
+import '../core/protocol_constants.dart' as protocol;
 import '../core/text.dart';
 import 'bundle.dart';
 import 'frames.dart';
 
 /// Longest accepted text after `BF1:` (bound before decode).
-const maxFrameTextChars = 2048;
+const maxFrameTextChars = protocol.qrMaxFrameBase64Chars;
 
 /// The result of [ScanSession.accept].
 sealed class ScanResult {

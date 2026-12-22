@@ -8,18 +8,20 @@ import 'dart:typed_data';
 import '../core/cid.dart';
 import '../core/config.dart';
 import '../core/errors.dart';
+import '../core/protocol_constants.dart' as protocol;
 import '../core/sites.dart';
 import '../core/text.dart';
 import '../core/url.dart';
 
 /// Bundle magic, `BFB1`.
-const bundleMagic = [0x42, 0x46, 0x42, 0x31];
+final bundleMagic = protocol.bundleMagic.codeUnits;
 
 /// Smallest and largest header length.
-const minBundleHeaderBytes = 2, maxBundleHeaderBytes = 1048576;
+const minBundleHeaderBytes = protocol.bundleMinHeaderBytes;
+const maxBundleHeaderBytes = protocol.bundleMaxHeaderBytes;
 
 /// MIME type of `.binfire` files.
-const bundleMimeType = 'application/vnd.binfire.bundle';
+const bundleMimeType = protocol.bundleMimeType;
 
 /// The payload kinds.
 enum BundleKind {
@@ -173,7 +175,7 @@ Bundle decodeBundle(List<int> data, {BinfireLimits limits = BinfireLimits.defaul
   final name = optString('name');
   if (kind == BundleKind.url && (url == null || ParsedUrl.parse(url) == null)) fail(ErrorCodes.badBundle, 'url');
   if (kind != BundleKind.url && cid == null) fail(ErrorCodes.badBundle, 'cid');
-  if (name != null && codePointLength(name) > 200) fail(ErrorCodes.badBundle, 'name');
+  if (name != null && codePointLength(name) > protocol.bundleMaxNameLength) fail(ErrorCodes.badBundle, 'name');
   final rawEntries = h['entries'];
   if (rawEntries is! List) fail(ErrorCodes.badBundle, 'entries');
   final cids = <String>[];

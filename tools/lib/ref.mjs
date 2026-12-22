@@ -1,6 +1,7 @@
 // Reference helpers used to generate and check shared fixtures.
 // These are not shipped in any port. Each port has its own implementation.
 import { createHash } from 'node:crypto';
+import { protocol } from './protocol.mjs';
 
 export const b64url = bytes => Buffer.from(bytes).toString('base64url');
 
@@ -40,16 +41,18 @@ export function documentType(bytes) {
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return null; }
   let value;
   try { value = JSON.parse(text); } catch { return null; }
-  if (typeof value === 'string') return 'source';
+  if (typeof value === 'string') return protocol.envelopeSourceType;
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  if (typeof value.format !== 'string') return null;
-  return typeof value.type === 'string' ? `${value.format}:${value.type}` : value.format;
+  const format = value[protocol.envelopeFormatField];
+  const type = value[protocol.envelopeTypeField];
+  if (typeof format !== 'string') return null;
+  return typeof type === 'string' ? `${format}:${type}` : format;
 }
 
 export function encodeBundle(header, entries) {
   const head = Buffer.from(JSON.stringify(header), 'utf8');
   const out = Buffer.alloc(8);
-  out.write('BFB1', 0, 'ascii');
+  out.write(protocol.bundleMagic, 0, 'ascii');
   out.writeUInt32BE(head.length, 4);
   return Buffer.concat([out, head, ...entries.map(e => Buffer.from(e))]);
 }
@@ -68,8 +71,8 @@ export function encodeFrames(payload, idHex, chunkSize) {
   return { cid, frames };
 }
 
-export function encodeFrame({ idHex, index, count, offset, total, cid, data, version = 1, flags = 0, magic = 'BF' }) {
-  const h = Buffer.alloc(29);
+export function encodeFrame({ idHex, index, count, offset, total, cid, data, version = protocol.frameVersion, flags = 0, magic = protocol.frameMagic }) {
+  const h = Buffer.alloc(protocol.frameHeaderBytes);
   h.write(magic, 0, 'ascii');
   h[2] = version; h[3] = flags;
   Buffer.from(idHex, 'hex').copy(h, 4);
@@ -96,9 +99,9 @@ export const siteId = manifestCid => base32lower(sha256(Buffer.from(manifestCid,
 
 export function bleCode(senderNonceHex, receiverNonceHex) {
   const digest = sha256(Buffer.concat([
-    Buffer.from('binfire-ble-v1', 'ascii'),
+    Buffer.from(protocol.bleCodeLabel, 'ascii'),
     Buffer.from(senderNonceHex, 'hex'),
     Buffer.from(receiverNonceHex, 'hex'),
   ]));
-  return String(digest.readUInt32BE(0) % 10000).padStart(4, '0');
+  return String(digest.readUInt32BE(0) % protocol.bleCodeModulus).padStart(protocol.bleCodeDigits, '0');
 }

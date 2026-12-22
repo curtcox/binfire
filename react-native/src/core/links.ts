@@ -1,4 +1,5 @@
 // binfire link forms and routing of any input text (spec/links.md).
+import { protocol } from '../generated/protocol';
 import { utf8Length } from './bytes';
 import { isCid } from './cid';
 import { defaultContext, type BinfireContext } from './config';
@@ -62,7 +63,7 @@ export function binfireLinkPath(url: ParsedUrl, ctx: BinfireContext = defaultCon
 function routeBinfireLink(url: ParsedUrl, path: string, ctx: BinfireContext, allowShare: boolean): Route {
   const segments = path.split('/');
   const head = segments.length === 1 ? segments[0] : null;
-  if (segments.length === 2 && segments[0] === 'a') {
+  if (segments.length === 2 && segments[0] === protocol.linkAppPath) {
     const app = appForSlug(segments[1], ctx.registry);
     if (!app) return { action: 'error', error: 'unknown-app' };
     let target = app.canonicalOrigin;
@@ -70,22 +71,22 @@ function routeBinfireLink(url: ParsedUrl, path: string, ctx: BinfireContext, all
     if (url.fragment !== null) target += '#' + url.fragment;
     return openApp(app.slug, target);
   }
-  if (head === 'open') {
+  if (head === protocol.linkOpenPath) {
     const u = queryGet(parseQuery(url.fragment), 'u');
     if (u === null || !parseUrl(u)) return { action: 'error', error: 'bad-link' };
     const app = appForUrl(u, ctx.registry);
     return app ? openApp(app.slug, u) : { action: 'show-text', text: u };
   }
-  if (head === 'share' && allowShare && isBinfireScheme(url.scheme, ctx)) {
+  if (head === protocol.linkSharePath && allowShare && isBinfireScheme(url.scheme, ctx)) {
     // Share extensions that can only open a URL hand text over as S://share#t=<text>.
     const t = queryGet(parseQuery(url.fragment), 't');
     if (t === null) return { action: 'error', error: 'bad-link' };
     return shareRoute(t, ctx, false);
   }
-  if (head === 'c' || head === 's') {
+  if (head === protocol.linkCidPath || head === protocol.linkSitePath) {
     const cid = url.fragment;
     if (cid === null || !isCid(cid)) return { action: 'error', error: 'invalid-cid' };
-    if (head === 's') return { action: 'open-site', cid };
+    if (head === protocol.linkSitePath) return { action: 'open-site', cid };
     const hint = queryGet(parseQuery(url.query), 'app');
     const app = hint !== null && appForSlug(hint, ctx.registry) ? hint : null;
     return { action: 'load-cid', cid, app };
@@ -229,23 +230,23 @@ export function makeLink(url: string, ctx: BinfireContext = defaultContext): str
   const D = ctx.config.linkDomain;
   const parsed = parseUrl(url)!;
   if (match.canonical && match.exactPath && isUrlSafe(parsed.query) && isUrlSafe(parsed.fragment)) {
-    let link = `https://${D}/a/${match.app.slug}`;
+    let link = `https://${D}/${protocol.linkAppPath}/${match.app.slug}`;
     if (parsed.query !== null) link += '?' + parsed.query;
     if (parsed.fragment !== null) link += '#' + parsed.fragment;
     return link;
   }
-  return `https://${D}/open#u=${encodeURIComponent(url)}`;
+  return `https://${D}/${protocol.linkOpenPath}#u=${encodeURIComponent(url)}`;
 }
 
 /** `https://D/c#<cid>`, or `https://D/c?app=<slug>#<cid>` with a hint. */
 export function makeCidLink(cid: string, slug?: string | null, ctx: BinfireContext = defaultContext): string {
   const D = ctx.config.linkDomain;
-  return slug ? `https://${D}/c?app=${encodeURIComponent(slug)}#${cid}` : `https://${D}/c#${cid}`;
+  return slug ? `https://${D}/${protocol.linkCidPath}?app=${encodeURIComponent(slug)}#${cid}` : `https://${D}/${protocol.linkCidPath}#${cid}`;
 }
 
 /** `https://D/s#<cid>`. */
 export function makeSiteLink(cid: string, ctx: BinfireContext = defaultContext): string {
-  return `https://${ctx.config.linkDomain}/s#${cid}`;
+  return `https://${ctx.config.linkDomain}/${protocol.linkSitePath}#${cid}`;
 }
 
 /** Splits `url` around its raw query: `[beforeQuestionMark, query | null, '#fragment' | '']`. */

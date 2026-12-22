@@ -3,7 +3,7 @@ package app.binfire.core
 /** Data-over-sound payload rules (`spec/audio.md`). */
 object Audio {
     /** ggwave's payload limit, in UTF-8 bytes. */
-    const val MAX_PAYLOAD_BYTES = 140
+    const val MAX_PAYLOAD_BYTES = ProtocolConstants.audioMaxPayloadBytes
 
     /**
      * True when [text] fits in [MAX_PAYLOAD_BYTES] and routes to `load-cid`,

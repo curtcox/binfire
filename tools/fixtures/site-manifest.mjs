@@ -1,6 +1,7 @@
 // site-manifest.json: valid and invalid site manifests, paths and site IDs.
 // Called by tools/gen-fixtures.mjs.
 import * as R from '../lib/ref.mjs';
+import { protocol } from '../lib/protocol.mjs';
 import { write, text, cidB } from './context.mjs';
 
 export default function genSiteManifest() {
@@ -8,7 +9,7 @@ export default function genSiteManifest() {
   const file = (content, type = 'text/html') => ({ cid: R.computeCID(text(content)), type, size: Buffer.byteLength(content) });
   const indexHtml = '<!doctype html><title>Clock</title><script src="js/app.js"></script>';
   const appJs = 'document.title = new Date().toISOString();'.repeat(3);
-  const goodManifest = { format: 'binfire-site', version: 1, name: 'Clock', entry: 'index.html',
+  const goodManifest = { format: protocol.siteManifestFormat, version: protocol.siteManifestVersion, name: 'Clock', entry: 'index.html',
     files: { 'index.html': file(indexHtml), 'js/app.js': file(appJs, 'text/javascript') },
     source: { app: 'pages', origin: 'https://pages.hashbin.page/' } };
   const m = patch => JSON.stringify({ ...goodManifest, ...patch });
@@ -24,11 +25,11 @@ export default function genSiteManifest() {
     ['not json', '{', 'bad-manifest'],
     ['array', '[]', 'bad-manifest'],
     ['wrong format', m({ format: 'other' }), 'bad-manifest'],
-    ['wrong version', m({ version: 2 }), 'bad-manifest'],
+    ['wrong version', m({ version: protocol.siteManifestVersion + 1 }), 'bad-manifest'],
     ['empty name', m({ name: '' }), 'bad-manifest'],
     ['long name', m({ name: 'n'.repeat(201) }), 'bad-manifest'],
     ['long name in code points', m({ name: '😀'.repeat(201) }), 'bad-manifest'],
-    ['invalid utf-8', { b64: R.b64url(Buffer.concat([text('{"format":"binfire-site",'), Buffer.from([0xff]), text('}')])) }, 'bad-manifest'],
+    ['invalid utf-8', { b64: R.b64url(Buffer.concat([text(`{"format":"${protocol.siteManifestFormat}",`), Buffer.from([0xff]), text('}')])) }, 'bad-manifest'],
     ['no files', m({ files: {} }), 'too-many-files'],
     ['files missing', JSON.stringify({ ...goodManifest, files: undefined }), 'bad-manifest'],
     ['files is an array', m({ files: [] }), 'bad-manifest'],

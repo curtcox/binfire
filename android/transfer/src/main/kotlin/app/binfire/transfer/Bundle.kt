@@ -3,6 +3,7 @@ package app.binfire.transfer
 import app.binfire.core.BinfireConfig
 import app.binfire.core.BinfireError
 import app.binfire.core.BinfireException
+import app.binfire.core.ProtocolConstants
 import app.binfire.core.Cid
 import app.binfire.core.Json
 import app.binfire.core.ParsedUrl
@@ -77,15 +78,15 @@ class Bundle(
 
     companion object {
         /** `"BFB1"`. */
-        val MAGIC = byteArrayOf(0x42, 0x46, 0x42, 0x31)
+        val MAGIC = ProtocolConstants.bundleMagic.toByteArray(Charsets.US_ASCII)
 
         /** Largest header length. */
-        const val MAX_HEADER = 1048576
+        const val MAX_HEADER = ProtocolConstants.bundleMaxHeaderBytes
 
         /** MIME type of `.binfire` files. */
-        const val MIME_TYPE = "application/vnd.binfire.bundle"
+        const val MIME_TYPE = ProtocolConstants.bundleMimeType
 
-        private const val MAX_NAME = 200
+        private const val MAX_NAME = ProtocolConstants.bundleMaxNameLength
 
         /** A `url` bundle. */
         fun url(url: String, name: String? = null) = Bundle(BundleKind.URL, url = url, name = name)
@@ -112,7 +113,7 @@ class Bundle(
             if (bytes.size < 4 || !MAGIC.indices.all { bytes[it] == MAGIC[it] }) bad(BinfireError.BAD_MAGIC)
             if (bytes.size < 8) bad(BinfireError.BAD_BUNDLE, "no header length")
             val hlen = getUInt32(bytes, 4)
-            if (hlen < 2 || hlen > MAX_HEADER || bytes.size < 8 + hlen) bad(BinfireError.BAD_BUNDLE, "header length")
+            if (hlen < ProtocolConstants.bundleMinHeaderBytes || hlen > MAX_HEADER || bytes.size < 8 + hlen) bad(BinfireError.BAD_BUNDLE, "header length")
             val headerEnd = 8 + hlen.toInt()
 
             // 2. Header JSON.

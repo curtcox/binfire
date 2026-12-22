@@ -2,6 +2,7 @@
 library;
 
 import 'registry.dart';
+import 'protocol_constants.dart' as protocol;
 import 'text.dart';
 
 /// Classifies a HashBin document's [bytes]: `"<format>:<type>"`,
@@ -10,11 +11,11 @@ String? documentType(List<int> bytes) {
   final parsed = decodeUtf8Json(bytes);
   if (!parsed.ok) return null;
   final value = parsed.value;
-  if (value is String) return 'source';
+  if (value is String) return protocol.envelopeSourceType;
   if (value is! Map<String, Object?>) return null;
-  final format = value['format'];
+  final format = value[protocol.envelopeFormatField];
   if (format is! String) return null;
-  final type = value['type'];
+  final type = value[protocol.envelopeTypeField];
   return type is String ? '$format:$type' : format;
 }
 

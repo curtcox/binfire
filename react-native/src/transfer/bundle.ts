@@ -1,5 +1,6 @@
 // Bundle container: the payload of `.binfire` files and chunked channels
 // (spec/transfer.md, "Bundle container").
+import { protocol } from '../generated/protocol';
 import { asciiBytes, bytesEqual, codePointLength, concatBytes, utf8Decode, utf8Encode } from '../core/bytes';
 import { cidLength, computeCid, isCid, verify } from '../core/cid';
 import type { Limits } from '../core/config';
@@ -7,12 +8,12 @@ import { BinfireError } from '../core/errors';
 import { validateManifest, type SiteManifest } from '../core/sites';
 import { parseUrl } from '../core/url';
 
-export const BUNDLE_MAGIC = asciiBytes('BFB1');
-export const MIN_HEADER_BYTES = 2;
-export const MAX_HEADER_BYTES = 1048576;
-export const MAX_NAME_LENGTH = 200;
+export const BUNDLE_MAGIC = asciiBytes(protocol.bundleMagic);
+export const MIN_HEADER_BYTES = protocol.bundleMinHeaderBytes;
+export const MAX_HEADER_BYTES = protocol.bundleMaxHeaderBytes;
+export const MAX_NAME_LENGTH = protocol.bundleMaxNameLength;
 /** MIME type of `.binfire` files. */
-export const BUNDLE_MIME_TYPE = 'application/vnd.binfire.bundle';
+export const BUNDLE_MIME_TYPE = protocol.bundleMimeType;
 
 export type BundleKind = 'url' | 'cid' | 'site';
 

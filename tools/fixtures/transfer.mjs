@@ -1,6 +1,7 @@
 // transfer.json: bundles, frames and reassembly, built on the site-manifest fixtures.
 // Called by tools/gen-fixtures.mjs.
 import * as R from '../lib/ref.mjs';
+import { protocol } from '../lib/protocol.mjs';
 import { config, write, assert, text, hugeCid } from './context.mjs';
 
 export default function genTransfer({ valid, goodManifest, indexHtml, appJs }) {
@@ -18,7 +19,7 @@ export default function genTransfer({ valid, goodManifest, indexHtml, appJs }) {
     { name: 'cid with hint', b64: R.b64url(cidBundle), expect: { kind: 'cid', cid: docCid, app: 'python', name: 'Loop', entries: [docCid] } },
     { name: 'inline cid', b64: R.b64url(tinyBundle), expect: { kind: 'cid', cid: R.computeCID(tinyBytes), entries: [R.computeCID(tinyBytes)] } },
     { name: 'site', b64: R.b64url(siteBundle), expect: { kind: 'site', cid: manifestCid, name: 'Clock', entries: siteEntries.map(([c]) => c) } },
-    { name: 'header with leading BOM', b64: R.b64url((() => { const h = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), text(JSON.stringify({ kind: 'url', url: 'https://x.example/', entries: [] }))]); const p = Buffer.alloc(8); p.write('BFB1', 0, 'ascii'); p.writeUInt32BE(h.length, 4); return Buffer.concat([p, h]); })()), expect: { kind: 'url', url: 'https://x.example/', entries: [] } },
+    { name: 'header with leading BOM', b64: R.b64url((() => { const h = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), text(JSON.stringify({ kind: 'url', url: 'https://x.example/', entries: [] }))]); const p = Buffer.alloc(8); p.write(protocol.bundleMagic, 0, 'ascii'); p.writeUInt32BE(h.length, 4); return Buffer.concat([p, h]); })()), expect: { kind: 'url', url: 'https://x.example/', entries: [] } },
     { name: 'unknown header fields ignored', b64: R.b64url(R.encodeBundle({ kind: 'url', url: 'https://x.example/', entries: [], future: { a: 1 } }, [])), expect: { kind: 'url', url: 'https://x.example/', entries: [] } },
   ];
   const tamper = (buf, at) => { const b = Buffer.from(buf); b[at] ^= 1; return b; };
@@ -28,7 +29,7 @@ export default function genTransfer({ valid, goodManifest, indexHtml, appJs }) {
     ['short', text('BFB'), 'bad-magic'],
     ['header length beyond end', (() => { const b = Buffer.from(urlBundle); b.writeUInt32BE(b.length, 4); return b; })(), 'bad-bundle'],
     ['header length too small', (() => { const b = Buffer.from(urlBundle); b.writeUInt32BE(1, 4); return b; })(), 'bad-bundle'],
-    ['header not json', Buffer.concat([text('BFB1'), Buffer.from([0, 0, 0, 3]), text('{{{')]), 'bad-bundle'],
+    ['header not json', Buffer.concat([text(protocol.bundleMagic), Buffer.from([0, 0, 0, 3]), text('{{{')]), 'bad-bundle'],
     ['unknown kind', hdr({ kind: 'zip', entries: [] }), 'bad-bundle'],
     ['url kind without url', hdr({ kind: 'url', entries: [] }), 'bad-bundle'],
     ['entries not array', hdr({ kind: 'url', url: 'https://x.example/', entries: 5 }), 'bad-bundle'],
@@ -82,5 +83,5 @@ export default function genTransfer({ valid, goodManifest, indexHtml, appJs }) {
     ['overlapping chunks', [tenFrames[0], R.encodeFrame({ ...base, index: 1, offset: 2, data: ten.subarray(2, 6) }), tenFrames[2]], 'bad-frame'],
     ['too large', [R.encodeFrame({ idHex: '00000000000000ff', index: 0, count: 1, offset: 0, total: R.cidLength(hugeCid), cid: hugeCid, data: Buffer.alloc(0) })], 'too-large'],
   ].map(([name, frames, error]) => ({ name, frames: frames.map(R.b64url), error }));
-  write('transfer.json', { limits: { maxTransferBytes: config.limits.maxTransferBytes }, bundles, bundleErrors, frames: frameSets, frameErrors, reassemblyErrors, qr: { prefix: 'BF1:', example: 'BF1:' + frameSets[1].frames[0] } });
+  write('transfer.json', { limits: { maxTransferBytes: config.limits.maxTransferBytes }, bundles, bundleErrors, frames: frameSets, frameErrors, reassemblyErrors, qr: { prefix: protocol.qrFramePrefix, example: protocol.qrFramePrefix + frameSets[1].frames[0] } });
 }

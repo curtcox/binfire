@@ -1,12 +1,13 @@
 // QR display rules (spec/qr.md "Showing a QR"): the plan for a link, the
 // symbol's version and ECC level (FK's rule), and a PNG of the symbol.
 // The module matrix comes from the `qrcode` package's pure encoder core.
+import { protocol } from '../generated/protocol';
 import { utf8Length } from './bytes';
 
 /** Largest UTF-8 byte count that fits version 20 at ECC level L (byte mode). */
-export const QR_OK_MAX_BYTES = 858;
+export const QR_OK_MAX_BYTES = protocol.qrOkMaxBytes;
 /** Largest UTF-8 byte count that fits version 40 at ECC level L (byte mode). */
-export const QR_DENSE_MAX_BYTES = 2953;
+export const QR_DENSE_MAX_BYTES = protocol.qrDenseMaxBytes;
 /** Modules of white border around the symbol. */
 export const QR_QUIET_ZONE = 4;
 

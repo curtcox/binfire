@@ -99,12 +99,13 @@ its deviation from AGENTS.md in the same commit.
 
 ## Architecture
 
-From the DRY and module-boundary review of 2026-12-20. Configuration and the pure core are single-sourced;
-protocol constants, the link-path table and UI flow logic are still written by hand in each port, and
-only convention stops a fix landing in one port.
+From the DRY and module-boundary review of 2026-12-20. Protocol constants now come from a shared spec.
+Link-path registration rules and UI flow logic still need a common contract, and only convention stops
+a fix landing in one port.
 
-- [/] Generate protocol constants from one spec file into every port ^spec-constants needs:js,swift,kotlin,dart,ts who:claude
+- [x] Generate protocol constants from one spec file into every port ^spec-constants needs:js,swift,kotlin,dart,ts who:claude done:2026-12-21
   E.g. spec/constants.json read by configure.mjs, emitted like react-native/src/generated/shared.ts: audio 140-byte limit, BLE label and code digits, link paths, envelope magic. Fixtures assert them; ports drop their literals.
+  Generated Swift, Kotlin, Dart, TypeScript, and web constants from spec/constants.json. Shared checks and all four port suites passed, including the audio limit boundary fixture.
 - [ ] Drive every link-path list from one table, `/oauth` included ^link-paths-table needs:js after:spec-constants
   configure.mjs declares LINK_PATHS (line 23) but lists the AASA components again by hand (57-62), adding /oauth there only. Then the four links classifiers read the generated table.
 - [ ] Specify UI flow decisions as a table, with a generated fixture ^ui-flow-spec needs:docs,js
