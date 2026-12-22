@@ -115,8 +115,9 @@ fix landing in one port.
 - [x] Identify tools that would have flagged the 2026-12-20 review findings, per port and shared ^arch-tools-survey needs:js,docs who:claude done:2026-12-21
   Findings: hand-copied spec constants, link paths listed twice in configure.mjs, repeated code, oversized procedural view models, core/UI layering by convention, fixes landing in one port. Candidates: jscpd, SwiftLint, detekt, dart analyze, eslint. tools/ stays dependency-free; third-party linters run in port workflows.
   See docs/architecture-tool-survey.md. Historical SwiftLint, detekt, ESLint, jscpd and Dart AST probes verified coverage and gaps; the report specifies the shared and per-port checks.
-- [/] Copy-paste detection in CI, with a ratchet baseline ^clone-check needs:js after:arch-tools-survey who:claude
+- [x] Copy-paste detection in CI, with a ratchet baseline ^clone-check needs:js after:arch-tools-survey who:claude done:2026-12-21
   Within each port and across tools/ and shared/web. Baseline and --update-baseline like check-file-sizes.mjs, so existing clones may shrink but not grow.
+  Shared CI runs jscpd 5.4.4 with a 21-group ratchet. All 48 shared tests pass; a scratch repository verified shared-script matches, tightening, and rejection of clone growth, extra copies, and baseline expansion.
 - [x] A check that ports don't hard-code values defined in the spec constants file ^literal-check needs:js after:spec-constants,arch-tools-survey who:claude done:2026-12-21
   A dependency-free tools/ script, run by shared.yml: scan each port's core for literals equal to a spec/constants.json value outside the generated file.
   Shared CI and tools/check.mjs run tools/check-spec-literals.mjs. All 42 shared tests pass, 90 current sources pass, and the historical snapshot fails on copied constants in all four ports.

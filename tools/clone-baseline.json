@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "clones": [
+    {
+      "format": "dart",
+      "tokens": 121,
+      "fragment": "} bool _isAsciiWhitespace ( int c ) = > c = = 0x09 | | c = = 0x0A | | c = = 0x0C | | c = = 0x0D | | c = = 0x20 ; String _trimAsciiWhitespace ( String s ) { var start = 0 ; var end = s . length ; while ( start < end & & _isAsciiWhitespace ( s . codeUnitAt ( start ) ) ) { start + + ; } while ( end > start & & _isAsciiWhitespace ( s . codeUnitAt ( end - 1 ) ) ) { end - - ; } return s . substring ( start , end ) ; }",
+      "files": [
+        "flutter/lib/core/links.dart",
+        "flutter/lib/transfer/scan.dart"
+      ]
+    },
+    {
+      "format": "dart",
+      "tokens": 50,
+      "fragment": "final n = ( bytes [ i ] < < 16 ) | ( bytes [ i + 1 ] < < 8 ) | bytes [ i + 2 ] ; out . . write ( _b64Chars [ ( n > > 18 ) & 63 ] ) . . write ( _b64Chars [ ( n > > 12 ) & 63 ] ) . . write ( _b64Chars [ ( n > > 6 ) & 63 ] )",
+      "files": [
+        "flutter/lib/core/cid.dart",
+        "flutter/lib/core/cid.dart"
+      ]
+    },
+    {
+      "format": "dart",
+      "tokens": 52,
+      "fragment": "final c = controller ( server : FakeHashbin ( ) ) . . openApp ( ' python ' , long ) ; await host ( tester , ( context ) = > copyLink ( context , c , ' python ' ) ) ; expect ( clipboard , startsWith ( ' https : / / binfire . app / a / python # v1 . AAA ' ) ) ; expect ( byId ( ' long . notice ' ) , findsOneWidget ) ; expect ( byId ( ' long . save ' ) , findsOneWidget ) ;",
+      "files": [
+        "flutter/test/hashbin_ui_test.dart",
+        "flutter/test/hashbin_ui_test.dart"
+      ]
+    },
+    {
+      "format": "dart",
+      "tokens": 66,
+      "fragment": "final got = links . route ( c [ ' input ' ] as String ) . toJson ( ) ; final want = c [ ' expect ' ] as Map < String , Object ? > ; for ( final key in want . keys ) { expect ( got [ key ] , want [ key ] , reason : key ) ; } } ) ; } } ) ; group ( ' routeShared ' , ( ) {",
+      "files": [
+        "flutter/test/links_test.dart",
+        "flutter/test/links_test.dart",
+        "flutter/test/links_test.dart"
+      ]
+    },
+    {
+      "format": "dart",
+      "tokens": 68,
+      "fragment": "final cfg = f [ ' config ' ] as Map < String , Object ? > ; final links = Links ( BinfireConfig ( linkDomain : cfg [ ' linkDomain ' ] as String , scheme : cfg [ ' scheme ' ] as String , ownScheme : cfg [ ' ownScheme ' ] as String , hashbin : HashbinConfig ( content : cfg [ ' content ' ] as String ) , ) , sharedRegistry ( ) , ) ;",
+      "files": [
+        "flutter/test/links_test.dart",
+        "flutter/test/qr_test.dart"
+      ]
+    },
+    {
+      "format": "dart",
+      "tokens": 73,
+      "fragment": "} ) ; await tester . pumpWidget ( MaterialApp ( home : Scaffold ( body : Builder ( builder : ( context ) = > TextButton ( onPressed : ( ) = > action ( context ) , child : const Text ( ' go ' ) ) ) , ) , ) ) ; await tester . tap ( find . text ( ' go ' ) ) ; await tester . pumpAndSettle ( ) ; }",
+      "files": [
+        "flutter/test/hashbin_ui_test.dart",
+        "flutter/test/qr_ui_test.dart"
+      ]
+    },
+    {
+      "format": "kotlin",
+      "tokens": 51,
+      "fragment": "factory = { tab . webView . also { ( it . parent as ? ViewGroup ) ? . removeView ( it ) } } , modifier = Modifier . fillMaxSize ( ) , onRelease = { ( it . parent as ? ViewGroup ) ? . removeView ( it ) } , ) } } }",
+      "files": [
+        "android/app/src/main/kotlin/app/binfire/android/ui/BrowserScreen.kt",
+        "android/app/src/main/kotlin/app/binfire/android/ui/Sheets.kt"
+      ]
+    },
+    {
+      "format": "kotlin",
+      "tokens": 51,
+      "fragment": "import androidx . compose . runtime . setValue import androidx . compose . ui . Alignment import androidx . compose . ui . Modifier import androidx . compose . ui . platform . LocalContext import androidx . compose . ui . platform . testTag import androidx . compose . ui . semantics . clearAndSetSemantics",
+      "files": [
+        "android/app/src/main/kotlin/app/binfire/android/ui/LibraryScreen.kt",
+        "android/app/src/main/kotlin/app/binfire/android/ui/Sheets.kt"
+      ]
+    },
+    {
+      "format": "kotlin",
+      "tokens": 51,
+      "fragment": "import org . junit . Assert . assertEquals import org . junit . Assert . assertFalse import org . junit . Assert . assertNull import org . junit . Assert . assertTrue import org . junit . Assert . fail import org . junit . Test import java . io . ByteArrayInputStream",
+      "files": [
+        "android/core/src/test/kotlin/app/binfire/core/HashBinClientTest.kt",
+        "android/transfer/src/test/kotlin/app/binfire/transfer/TransferFixtureTest.kt"
+      ]
+    },
+    {
+      "format": "kotlin",
+      "tokens": 53,
+      "fragment": "import androidx . compose . foundation . layout . Row import androidx . compose . foundation . layout . aspectRatio import androidx . compose . foundation . layout . fillMaxWidth import androidx . compose . material3 . Button import androidx . compose . material3 . MaterialTheme import androidx . compose . material3 . OutlinedButton",
+      "files": [
+        "android/app/src/main/kotlin/app/binfire/android/ui/QrSheets.kt",
+        "android/app/src/main/kotlin/app/binfire/android/ui/ScanSheet.kt"
+      ]
+    },
+    {
+      "format": "kotlin",
+      "tokens": 71,
+      "fragment": "fun withoutRun ( url : String ) : String { val hashAt = url . indexOf ( ' # ' ) val beforeHash = if ( hashAt > = 0 ) url . substring ( 0 , hashAt ) else url val fragment = if ( hashAt > = 0 ) url . substring ( hashAt ) else \" \" val qAt = beforeHash . indexOf ( ' ? ' ) if ( qAt < 0 ) return url",
+      "files": [
+        "android/core/src/main/kotlin/app/binfire/core/UrlState.kt",
+        "android/core/src/main/kotlin/app/binfire/core/UrlState.kt"
+      ]
+    },
+    {
+      "format": "kotlin",
+      "tokens": 81,
+      "fragment": "import androidx . compose . material3 . Text import androidx . compose . material3 . TextButton import androidx . compose . runtime . Composable import androidx . compose . runtime . getValue import androidx . compose . runtime . mutableStateOf import androidx . compose . runtime . remember import androidx . compose . runtime . setValue import androidx . compose . ui . Alignment import androidx . compose . ui . Modifier import androidx . compose . ui . platform . testTag",
+      "files": [
+        "android/app/src/main/kotlin/app/binfire/android/ui/BrowserScreen.kt",
+        "android/app/src/main/kotlin/app/binfire/android/ui/Sheets.kt"
+      ]
+    },
+    {
+      "format": "kotlin",
+      "tokens": 82,
+      "fragment": "http . request ( \" POST \" , \" $api / api / content ? max_cost_cents = $maxCostCents \" , headers , bytes ) . use < HttpResponse , Pair < Int , Map < String , Any ? > > > { r - > r . status to ( r . readCapped ( MAX_JSON_BYTES ) ? . let { Utf8 . decodeStrict ( it ) } ? . let { Json . parseObject ( it ) } ? : emptyMap ( ) ) } } catch ( e : IOException ) { fail ( BinfireError . NETWORK , e . message ) }",
+      "files": [
+        "android/core/src/main/kotlin/app/binfire/core/HashBinClient.kt",
+        "android/core/src/main/kotlin/app/binfire/core/HashBinClient.kt"
+      ]
+    },
+    {
+      "format": "swift",
+      "tokens": 66,
+      "fragment": "func nibble ( _ c : UInt8 ) - > UInt8 ? { switch c { case 0x30 . . . 0x39 : return c - 0x30 case 0x41 . . . 0x46 : return c - 0x41 + 10 case 0x61 . . . 0x66 : return c - 0x61 + 10 default : return nil } }",
+      "files": [
+        "ios/BinfireCore/Sources/BinfireCore/Base64URL.swift",
+        "ios/BinfireCore/Sources/BinfireCore/URLParts.swift"
+      ]
+    },
+    {
+      "format": "swift",
+      "tokens": 83,
+      "fragment": "return . cancel } func webView ( _ webView : WKWebView , decidePolicyFor navigationResponse : WKNavigationResponse ) async - > WKNavigationResponsePolicy { DownloadHandler . policy ( for : navigationResponse ) } func webView ( _ webView : WKWebView , navigationAction : WKNavigationAction , didBecome download : WKDownload ) { download . delegate = DownloadHandler . shared } func webView ( _ webView : WKWebView , navigationResponse : WKNavigationResponse , didBecome download : WKDownload ) { download . delegate = DownloadHandler . shared }",
+      "files": [
+        "ios/App/Sources/BrowserController.swift",
+        "ios/App/Sources/BrowserController.swift"
+      ]
+    },
+    {
+      "format": "tsx",
+      "tokens": 50,
+      "fragment": "< Pressable testID = \" scan . cancel \" style = { common . ghostButton } onPress = { onClose } accessibilityRole = \" button \" > < Text style = { common . ghostButtonText } > Cancel < / Text > < / Pressable > < / View > < / Sheet > ) ; }",
+      "files": [
+        "react-native/src/ui/QrSheets.tsx",
+        "react-native/src/ui/Sheets.tsx"
+      ]
+    },
+    {
+      "format": "tsx",
+      "tokens": 51,
+      "fragment": "< Pressable testID = \" qr . close \" style = { common . ghostButton } onPress = { onClose } accessibilityRole = \" button \" > < Text style = { common . ghostButtonText } > Done < / Text > < / Pressable > < / View > < / Sheet > ) ; } const FRAME_MS = 200 ; / / 5 frames per second",
+      "files": [
+        "react-native/src/ui/QrSheets.tsx",
+        "react-native/src/ui/QrSheets.tsx"
+      ]
+    },
+    {
+      "format": "tsx",
+      "tokens": 51,
+      "fragment": "< View style = { sheetStyles . row } > < Pressable style = { common . ghostButton } onPress = { onClose } > < Text style = { common . ghostButtonText } > Cancel < / Text > < / Pressable > < / View > < / Sheet > ) ; }",
+      "files": [
+        "react-native/src/ui/Sheets.tsx",
+        "react-native/src/ui/Sheets.tsx"
+      ]
+    },
+    {
+      "format": "tsx",
+      "tokens": 53,
+      "fragment": "< View style = { sheetStyles . row } > < Pressable style = { common . ghostButton } onPress = { onClose } > < Text style = { common . ghostButtonText } > Done < / Text > < / Pressable > < / View > < / Sheet > ) ; } / * * Shown while a CID is fetched and verified . Closing it abandons the load . * / export function LoadingSheet ( { onClose } : { onClose : ( ) = > void } ) {",
+      "files": [
+        "react-native/src/ui/Sheets.tsx",
+        "react-native/src/ui/Sheets.tsx"
+      ]
+    },
+    {
+      "format": "typescript",
+      "tokens": 57,
+      "fragment": "const got = routeShared ( input , ctx ) as Record < string , unknown > ; expect ( Object . fromEntries ( Object . keys ( want ) . map ( k = > [ k , got [ k ] ] ) ) ) . toEqual ( want ) ; } , ) ; test . each ( fx . routeReceived as { input : string ; expect : Record < string , unknown > } [ ] ) (",
+      "files": [
+        "react-native/test/links.test.ts",
+        "react-native/test/links.test.ts"
+      ]
+    },
+    {
+      "format": "typescript",
+      "tokens": 58,
+      "fragment": "typeof v = = = ' object ' & & v ! = = null & & ! Array . isArray ( v ) ; const readU32 = ( b : Uint8Array , at : number ) : number = > ( ( b [ at ] < < 24 ) > > > 0 ) + ( b [ at + 1 ] < < 16 ) + ( b [ at + 2 ] < < 8 ) + b [ at + 3 ] ; function parseHeader ( bytes : Uint8Array ) : { header : BundleHeader ; entryCids : string [ ] } {",
+      "files": [
+        "react-native/src/transfer/bundle.ts",
+        "react-native/src/transfer/frames.ts"
+      ]
+    }
+  ]
+}

@@ -5,9 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/configure.mjs --check
       - run: node tools/check-spec-literals.mjs
       - run: node tools/check-file-sizes.mjs
       - run: cd tools && node --test test/*.test.mjs
+      - run: npm install --global --ignore-scripts jscpd@5.4.4
+      - name: Check copy-paste ratchet
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          base="$BASE_REVISION"
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then base="origin/$DEFAULT_BRANCH"; fi
+          if ! git cat-file -e "$base^{commit}"; then git fetch --no-tags origin "$base"; fi
+          node tools/check-clones.mjs --base "$base"

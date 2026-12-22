@@ -40,12 +40,24 @@ parsers out of `tools/`.
 
 ## Clone check handoff
 
+The [clone check](../tools/check-clones.mjs) now runs in shared CI. To run it
+locally, install the pinned detector with
+`npm install --global --ignore-scripts jscpd@5.4.4` and run
+`node tools/check-clones.mjs`. After removing copies or shortening an existing
+fragment, run `node tools/check-clones.mjs --update-baseline` and commit the
+tighter [baseline](../tools/clone-baseline.json). The update checks that each
+current group fits one existing allowance in both token count and number of
+occurrences per file. CI also compares baseline changes against the base
+revision, so editing the baseline cannot make room for growth.
+
 Use pinned **jscpd 5.4.4** as a CI executable outside the `tools/` dependency
 tree. Use separate scan groups for the four ports and one group containing
 both `tools/` and `shared/web/`. Start with 5 lines and 50 tokens for broad
 scans. Begin with source roots and exclude dependency trees, build outputs,
 vendor files and exact generated copies such as `shared/web/404.html`.
-`configure.mjs --check` verifies those generated copies. Use the JSON report
+`configure.mjs --check` verifies those generated copies. The shared scan also
+reads inline JavaScript from web pages so those scripts can match copies in
+`tools/`. Use the JSON report
 for the comparison and keep cross-format comparison limited to related formats
 such as JS and TS if a real pair warrants it. [jscpd supported formats](https://jscpd.dev/reference/supported-formats), [cross-format detection](https://jscpd.dev/guides/cross-format), [JSON report](https://jscpd.dev/reference/reporters/json)
 
@@ -58,15 +70,13 @@ the repeated status checks. Scanning just `src/core/hashbin.ts` with
 Broad scans should keep the starting thresholds since smaller
 matches also pick up incidental expressions.
 
-The native jscpd baseline catches a new copy of an existing fragment. It also
-flagged a shorter pair in a scratch test because shortening changed the
-fingerprint. Use it as the fast path and make `--update-baseline` a reviewed
-refresh that permits deletions and verified shrinkage. Show old and new
-occurrences and token lengths for a changed fingerprint. Compare matching
-occurrences by file pair and source fragment, without tying identity to line
-numbers. Reject added copies and increases in matched token count. Require
-review when an edited fragment cannot be matched unambiguously. Use a pinned
-report format, and test a moved occurrence, a shorter clone and an extra copy.
+The native jscpd baseline flagged a shorter pair in a scratch test because
+shortening changed the fingerprint. The repo check instead groups jscpd's
+reported pairs by fragment and records the file of each occurrence. Moving an
+occurrence within its file keeps the same allowance. A shorter fragment fits
+when its normalized tokens are a subsequence of the original and all its
+occurrences are in the original files. An unrelated fragment requires a
+different allowance even when it has fewer tokens.
 [jscpd baseline behavior](https://jscpd.dev/guides/baseline)
 
 ## Per-port lint handoff
