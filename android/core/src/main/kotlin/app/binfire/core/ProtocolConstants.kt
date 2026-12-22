@@ -2,12 +2,6 @@
 package app.binfire.core
 
 object ProtocolConstants {
-    const val linkAppPath = "a"
-    const val linkOpenPath = "open"
-    const val linkCidPath = "c"
-    const val linkSitePath = "s"
-    const val linkSharePath = "share"
-    const val linkOAuthPath = "oauth"
     const val envelopeFormatField = "format"
     const val envelopeTypeField = "type"
     const val envelopeSourceType = "source"

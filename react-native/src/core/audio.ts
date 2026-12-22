@@ -1,4 +1,5 @@
 // Data-over-sound payload rules (spec/audio.md).
+import { linkPaths } from '../generated/link-paths';
 import { protocol } from '../generated/protocol';
 import { utf8Length } from './bytes';
 import { defaultContext, type BinfireContext } from './config';
@@ -20,5 +21,5 @@ export function audioPayloadOK(text: string, ctx: BinfireContext = defaultContex
   const url = parseUrl(trimAsciiWhitespace(text));
   if (!url || url.scheme !== 'https') return false;
   const path = binfireLinkPath(url, ctx);
-  return path !== null && path.startsWith(`${protocol.linkAppPath}/`);
+  return path !== null && path.startsWith(`${linkPaths.app.segment}/`);
 }

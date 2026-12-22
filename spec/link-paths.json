@@ -1,0 +1,8 @@
+{
+  "app": { "segment": "a", "match": "slug", "https": ["apple", "android", "web"], "description": "app state" },
+  "open": { "segment": "open", "match": "exact-or-slash", "https": ["apple", "android", "web"], "description": "any registered app URL" },
+  "cid": { "segment": "c", "match": "exact-or-slash", "https": ["apple", "android", "web"], "description": "HashBin document" },
+  "site": { "segment": "s", "match": "exact-or-slash", "https": ["apple", "android", "web"], "description": "packaged site" },
+  "oauth": { "segment": "oauth", "match": "exact", "https": ["apple", "web"], "description": "HashBin OAuth redirect" },
+  "share": { "segment": "share", "match": "exact", "https": [], "description": "share extension hand-off" }
+}

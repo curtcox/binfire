@@ -8,7 +8,7 @@ const page = read('shared/web/index.html').match(/<script>([\s\S]*?)<\/script>/)
 const registry = read('shared/web/registry.js');
 const cases = JSON.parse(read('shared/fixtures/hashbin.json')).fetch;
 
-async function openFallback({ cid, limit, status, bodyB64 }, hint = '') {
+async function openFallback({ cid = '', limit, status, bodyB64, path = '/c' }, hint = '') {
   const messages = [];
   const redirects = [];
   const requests = [];
@@ -19,7 +19,7 @@ async function openFallback({ cid, limit, status, bodyB64 }, hint = '') {
     replaceChildren(node) { messages.splice(0, messages.length, node.textContent); },
   });
   const main = element();
-  const location = new URL(`https://binfire.app/c${hint}#${cid}`);
+  const location = new URL(`https://binfire.app${path}${hint}#${cid}`);
   location.replace = url => redirects.push(url);
   const browser = {
     window: {}, location, addEventListener() {}, URLSearchParams,
@@ -79,4 +79,12 @@ test('an app hint is applied only after the CID is verified', async () => {
   const mismatch = cases.find(fixture => fixture.name === 'body does not match');
   assert.deepEqual((await openFallback(valid, hint)).redirects, [`https://python.hashbin.page/#${valid.cid}`]);
   assert.deepEqual((await openFallback(mismatch, hint)).redirects, []);
+});
+
+test('the OAuth return has a browser landing page and share links require the app scheme', async () => {
+  const oauth = await openFallback({ path: '/oauth' }, '?code=x&state=y');
+  assert.equal(oauth.messages[0], 'Return to binfire');
+  assert.deepEqual(oauth.redirects, []);
+  const share = await openFallback({ path: '/share', cid: 't=x' });
+  assert.equal(share.messages[0], 'Unknown link');
 });

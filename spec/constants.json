@@ -1,10 +1,4 @@
 {
-  "linkAppPath": "a",
-  "linkOpenPath": "open",
-  "linkCidPath": "c",
-  "linkSitePath": "s",
-  "linkSharePath": "share",
-  "linkOAuthPath": "oauth",
   "envelopeFormatField": "format",
   "envelopeTypeField": "type",
   "envelopeSourceType": "source",

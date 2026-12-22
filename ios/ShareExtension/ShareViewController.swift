@@ -87,7 +87,7 @@ final class ShareViewController: UIViewController {
         // device may all claim the public scheme (spec/links.md "Schemes").
         let scheme = config.ownScheme.isEmpty ? config.scheme : config.ownScheme
         guard let text = sharedText,
-              let url = URL(string: "\(scheme)://\(ProtocolConstants.linkSharePath)#t=" + Links.encodeURIComponent(text)) else { return }
+              let url = URL(string: "\(scheme)://\(LinkPath.share.rawValue)#t=" + Links.encodeURIComponent(text)) else { return }
         _ = openViaResponderChain(url)
         extensionContext?.completeRequest(returningItems: nil)
     }

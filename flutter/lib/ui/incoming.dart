@@ -9,7 +9,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/widgets.dart';
 
 import 'binfire_controller.dart';
-import '../core/protocol_constants.dart' as protocol;
+import '../core/link_path.dart';
 import 'route_actions.dart';
 import 'sheets.dart';
 
@@ -27,7 +27,7 @@ bool isFileLink(String link) {
 /// The auth session (flutter_web_auth_2) consumes it; it is never routed.
 bool isOAuthCallback(String link, String ownScheme) {
   if (ownScheme.isEmpty) return false;
-  final prefix = '${ownScheme.toLowerCase()}://${protocol.linkOAuthPath}';
+  final prefix = '${ownScheme.toLowerCase()}://${LinkPath.oauth.segment}';
   final lower = link.trimLeft().toLowerCase();
   if (!lower.startsWith(prefix)) return false;
   return lower.length == prefix.length || '/?#'.contains(lower[prefix.length]);

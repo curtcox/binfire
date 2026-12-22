@@ -293,6 +293,27 @@
       }
     },
     {
+      "input": "https://binfire.app/oauth?code=x&state=y",
+      "expect": {
+        "action": "error",
+        "error": "unknown-link"
+      }
+    },
+    {
+      "input": "https://binfire.app/a/python/extra",
+      "expect": {
+        "action": "error",
+        "error": "unknown-link"
+      }
+    },
+    {
+      "input": "https://binfire.app/open/extra#u=https%3A%2F%2Fcurtcox.github.io%2FPythonOnline%2F%3Fcompressed%3DCYUwZgBA5gTiIBcAUA7AhgWxASgFwCgIiI4EBXG",
+      "expect": {
+        "action": "error",
+        "error": "unknown-link"
+      }
+    },
+    {
       "input": "app.binfire.other://a/python",
       "expect": {
         "action": "show-text",

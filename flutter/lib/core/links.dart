@@ -3,7 +3,7 @@ library;
 
 import 'cid.dart';
 import 'config.dart';
-import 'protocol_constants.dart' as protocol;
+import 'link_path.dart';
 import 'errors.dart';
 import 'registry.dart';
 import 'state.dart';
@@ -247,17 +247,19 @@ class Links {
     LinkRoute err(String code, LinkKind? kind) =>
         LinkRoute._(RouteAction.error, error: code, linkKind: kind, viaCustomScheme: custom);
 
-    if (segments.length == 2 && segments[0] == protocol.linkAppPath) {
-      final app = registry.bySlug(segments[1]);
-      if (app == null) return err(ErrorCodes.unknownApp, LinkKind.app);
-      final target = StringBuffer(app.canonicalOrigin);
-      if (u.query != null) target.write('?${u.query}');
-      if (u.fragment != null) target.write('#${u.fragment}');
-      return _openApp(app.slug, target.toString(), kind: LinkKind.app, custom: custom);
+    final link = linkPathsBySegment[segments[0]];
+    if (link == null || segments.length != link.segments || (!link.https && !custom)) {
+      return err(ErrorCodes.unknownLink, null);
     }
-    if (segments.length != 1) return err(ErrorCodes.unknownLink, null);
-    switch (segments[0]) {
-      case protocol.linkOpenPath:
+    switch (link) {
+      case LinkPath.app:
+        final app = registry.bySlug(segments[1]);
+        if (app == null) return err(ErrorCodes.unknownApp, LinkKind.app);
+        final target = StringBuffer(app.canonicalOrigin);
+        if (u.query != null) target.write('?${u.query}');
+        if (u.fragment != null) target.write('#${u.fragment}');
+        return _openApp(app.slug, target.toString(), kind: LinkKind.app, custom: custom);
+      case LinkPath.open:
         final target = QueryParams.parse(u.fragment ?? '').get('u');
         if (u.fragment == null || target == null || ParsedUrl.parse(target) == null) {
           return err(ErrorCodes.badLink, LinkKind.open);
@@ -267,23 +269,23 @@ class Links {
           return LinkRoute._(RouteAction.showText, text: target, linkKind: LinkKind.open, viaCustomScheme: custom);
         }
         return _openApp(m.app.slug, target, kind: LinkKind.open, custom: custom);
-      case protocol.linkCidPath:
+      case LinkPath.cid:
         final cid = u.fragment;
         if (cid == null || !isCid(cid)) return err(ErrorCodes.invalidCid, LinkKind.cid);
         final hint = QueryParams.parse(u.query).get('app');
         final app = hint != null && registry.bySlug(hint) != null ? hint : null;
         return LinkRoute._(RouteAction.loadCid, cid: cid, app: app, linkKind: LinkKind.cid, viaCustomScheme: custom);
-      case protocol.linkSharePath:
+      case LinkPath.share:
         // Only the custom scheme, and never nested inside shared text.
-        if (!custom || !allowShare) return err(ErrorCodes.unknownLink, null);
+        if (!allowShare) return err(ErrorCodes.unknownLink, null);
         final t = QueryParams.parse(u.fragment ?? '').get('t');
         if (u.fragment == null || t == null) return err(ErrorCodes.badLink, null);
         return routeShared(t);
-      case protocol.linkSitePath:
+      case LinkPath.site:
         final cid = u.fragment;
         if (cid == null || !isCid(cid)) return err(ErrorCodes.invalidCid, LinkKind.site);
         return LinkRoute._(RouteAction.openSite, cid: cid, linkKind: LinkKind.site, viaCustomScheme: custom);
-      default:
+      case LinkPath.oauth:
         return err(ErrorCodes.unknownLink, null);
     }
   }
@@ -308,21 +310,21 @@ class Links {
     if (m == null) return null;
     final raw = splitRaw(url);
     if (m.isCanonical && m.isExactBasePath && _isUrlSafe(raw.query) && _isUrlSafe(raw.fragment)) {
-      final out = StringBuffer('https://${config.linkDomain}/${protocol.linkAppPath}/${m.app.slug}');
+      final out = StringBuffer('https://${config.linkDomain}/${LinkPath.app.segment}/${m.app.slug}');
       if (raw.query != null) out.write('?${raw.query}');
       if (raw.fragment != null) out.write('#${raw.fragment}');
       return out.toString();
     }
-    return 'https://${config.linkDomain}/${protocol.linkOpenPath}#u=${encodeURIComponent(url)}';
+    return 'https://${config.linkDomain}/${LinkPath.open.segment}#u=${encodeURIComponent(url)}';
   }
 
   /// `https://D/c#<cid>`, or `https://D/c?app=<slug>#<cid>` with a [slug] hint.
   String makeCidLink(String cid, [String? slug]) => slug == null
-      ? 'https://${config.linkDomain}/${protocol.linkCidPath}#$cid'
-      : 'https://${config.linkDomain}/${protocol.linkCidPath}?app=$slug#$cid';
+      ? 'https://${config.linkDomain}/${LinkPath.cid.segment}#$cid'
+      : 'https://${config.linkDomain}/${LinkPath.cid.segment}?app=$slug#$cid';
 
   /// `https://D/s#<cid>` for a site manifest CID.
-  String makeSiteLink(String cid) => 'https://${config.linkDomain}/${protocol.linkSitePath}#$cid';
+  String makeSiteLink(String cid) => 'https://${config.linkDomain}/${LinkPath.site.segment}#$cid';
 }
 
 const _rfc3986QueryChars = "-._~!\$&'()*+,;=:@/?";

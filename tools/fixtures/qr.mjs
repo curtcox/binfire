@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as R from '../lib/ref.mjs';
 import { protocol } from '../lib/protocol.mjs';
+import { linkPaths } from '../lib/link-paths.mjs';
 import { compress } from '../lib/lz.mjs';
 import { encodeQr } from '../vendor/qr-encode-fk.mjs';
 import { qrPng } from '../lib/qr-png.mjs';
@@ -29,7 +30,7 @@ export default function genQr() {
   const progress = (received, count) => ({ kind: 'progress', received, count });
   const ferr = error => ({ kind: 'frame-error', error });
   const scans = [
-    ['link', [`https://${D}/${protocol.linkAppPath}/python#${cidA}`], [{ kind: 'route', route: pyRoute }]],
+    ['link', [`https://${D}/${linkPaths.app.segment}/python#${cidA}`], [{ kind: 'route', route: pyRoute }]],
     ['plain text is shown, never opened', ['  hello world \n'], [{ kind: 'route', route: { action: 'show-text', text: 'hello world' } }]],
     ['bare cid', [cidB], [{ kind: 'route', route: { action: 'load-cid', cid: cidB, app: null, run: false } }]],
     ['three-frame url bundle', [bf1(threeFrames[2]), bf1(threeFrames[0]), bf1(threeFrames[0]), bf1(threeFrames[1])],
@@ -46,14 +47,14 @@ export default function genQr() {
       [progress(1, 3), ferr('inconsistent'), progress(1, 3)]],
     ['mismatch when complete', tamperedLast.map(bf1), [progress(1, 3), progress(2, 3), ferr('mismatch')]],
     ['too large', [bf1(R.encodeFrame({ idHex: '00000000000000ff', index: 0, count: 1, offset: 0, total: R.cidLength(hugeCid), cid: hugeCid, data: Buffer.alloc(0) }))], [ferr('too-large')]],
-    ['a link during a transfer', [bf1(scanTen[0]), `https://${D}/${protocol.linkAppPath}/python#${cidA}`, bf1(scanTen[1])],
+    ['a link during a transfer', [bf1(scanTen[0]), `https://${D}/${linkPaths.app.segment}/python#${cidA}`, bf1(scanTen[1])],
       [progress(1, 3), { kind: 'route', route: pyRoute }, progress(2, 3)]],
   ].map(([name, texts, results]) => { assert(texts.length === results.length, 'scan case ' + name); return { name, texts, results }; });
 
   const qrDir = join(out, 'qr');
   mkdirSync(qrDir, { recursive: true });
   const images = [
-    ['link-python.png', `https://${D}/${protocol.linkAppPath}/python#${cidA}`],
+    ['link-python.png', `https://${D}/${linkPaths.app.segment}/python#${cidA}`],
     ['text-hello.png', 'hello world'],
     ...threeFrames.map((f, i) => [`frame-${i}.png`, bf1(f)]),
   ].map(([file, value]) => { writeFileSync(join(qrDir, file), qrPng(value)); return { file, text: value }; });

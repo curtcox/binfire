@@ -2,7 +2,7 @@
 library;
 
 import 'dart:convert';
-import 'protocol_constants.dart' as protocol;
+import 'link_path.dart';
 
 /// Size bounds from `config/binfire.config.json` `limits`. Untrusted input is
 /// checked against these before it is decoded or allocated.
@@ -200,7 +200,7 @@ class BinfireConfig {
   final String oauthRedirect;
 
   /// The Native Save redirect URI: [oauthRedirect], or `<ownScheme>://oauth`.
-  String get redirectUri => oauthRedirect.isNotEmpty ? oauthRedirect : (ownScheme.isEmpty ? '' : '$ownScheme://${protocol.linkOAuthPath}');
+  String get redirectUri => oauthRedirect.isNotEmpty ? oauthRedirect : (ownScheme.isEmpty ? '' : '$ownScheme://${LinkPath.oauth.segment}');
 
   /// A copy with the non-empty HashBin values replaced (hashbin.md,
   /// Development). The app applies this only in debug builds.

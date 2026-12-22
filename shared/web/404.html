@@ -148,19 +148,23 @@
   }
 
   var parts = path.split('/');
-  if (parts[0] === protocol.linkAppPath && parts.length === 2) {
+  var route = window.BINFIRE_LINK_PATHS.find(function (row) {
+    return row.segment === parts[0] && row.segments === parts.length;
+  });
+  var kind = route && route.kind;
+  if (kind === 'app') {
     var app = bySlug(parts[1]);
     if (!app) return say('Unknown app', ['binfire does not know an app called “' + parts[1] + '”.']);
     var raw = location.href.slice(location.href.indexOf(location.pathname) + location.pathname.length);
     return go(app.canonicalOrigin + raw, app);
   }
-  if (path === protocol.linkOpenPath) {
+  if (kind === 'open') {
     var u = new URLSearchParams(hash).get('u');
     var target = u && appForURL(u);
     if (target) return go(u, target);
     return say('Not a registered app link', [u ? el('p', { class: 'url' }, u) : 'This link is missing its target.', 'binfire only forwards links to apps it knows, so this one was not opened.']);
   }
-  if (path === protocol.linkCidPath) {
+  if (kind === 'cid') {
     if (!isCID(hash)) return say('Broken link', ['This HashBin link does not contain a valid content ID.']);
     var hint = bySlug(query.get('app') || '');
     say('Looking up this document…');
@@ -182,11 +186,11 @@
       say('Could not open this document', [messages[error.message] || 'The document could not be fetched and verified right now.']);
     });
   }
-  if (path === protocol.linkSitePath) {
+  if (kind === 'site') {
     return say('Packaged site', ['This link is a packaged static site. Open it in the binfire app to run it offline.',
       isCID(hash) ? link(cfg.content + '/' + hash, 'View the site manifest') : 'This link does not contain a valid content ID.']);
   }
-  if (path === protocol.linkOAuthPath) {
+  if (kind === 'oauth') {
     return say('Return to binfire', ['Sign-in finished. If binfire did not open by itself, switch back to it now.']);
   }
   if (path !== '') say('Unknown link', ['This binfire link is not one this page understands.']);

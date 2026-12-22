@@ -139,7 +139,7 @@ public struct Links: Sendable {
         if url.scheme == "https", url.hasAuthority, url.userinfo == nil, url.normalizedPort == nil,
            url.normalizedHost == config.linkDomain.lowercased() {
             let route = binfireLink(input, path: url.normalizedPath, isScheme: false, allowShare: false)
-            let isAppLink = url.normalizedPath.split(separator: "/").first == Substring(ProtocolConstants.linkAppPath)
+            let isAppLink = url.normalizedPath.split(separator: "/").first == Substring(LinkPath.app.rawValue)
             return (route, isAppLink ? .httpsAppLink : .httpsLink)
         }
 
@@ -168,30 +168,33 @@ public struct Links: Sendable {
         while path.hasPrefix("/") { path = path.dropFirst() }
         while path.hasSuffix("/") { path = path.dropLast() }
         let segments = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard let head = segments.first, let link = LinkPath(rawValue: String(head)),
+              segments.count == link.rule.segments, isScheme || link.rule.https else { return .error(.unknownLink) }
         let split = URLParts.splitQueryAndFragment(input)
-        switch String(segments.first ?? "") {
-        case ProtocolConstants.linkAppPath where segments.count == 2:
+        switch link {
+        case .app:
             guard let app = registry.app(slug: String(segments[1])) else { return .error(.unknownApp) }
             var target = app.canonicalOrigin
             if let q = split.query { target += "?" + q }
             if let f = split.fragment { target += "#" + f }
             return openApp(app.slug, target)
-        case ProtocolConstants.linkOpenPath where segments.count == 1:
+        case .open:
             guard let u = QueryParams(split.fragment).get("u"), URLParts(u) != nil else { return .error(.badLink) }
             if let app = registry.appForURL(u) { return openApp(app.slug, u) }
             return .showText(u)
-        case ProtocolConstants.linkCidPath where segments.count == 1:
+        case .cid:
             guard let cid = split.fragment, CID.isCID(cid) else { return .error(.invalidCID) }
             let hint = QueryParams(split.query).get("app").flatMap { registry.app(slug: $0)?.slug }
             return .loadCID(cid: cid, app: hint)
-        case ProtocolConstants.linkSitePath where segments.count == 1:
+        case .site:
             guard let cid = split.fragment, CID.isCID(cid) else { return .error(.invalidCID) }
             return .openSite(cid: cid)
-        case ProtocolConstants.linkSharePath where segments.count == 1 && isScheme && allowShare:
+        case .share:
             // S://share#t=<text>: share extensions hand text to the app. Not recursive.
+            guard allowShare else { return .error(.unknownLink) }
             guard let t = QueryParams(split.fragment).get("t") else { return .error(.badLink) }
             return routeShared(t, allowShare: false)
-        default:
+        case .oauth:
             return .error(.unknownLink)
         }
     }
@@ -208,23 +211,23 @@ public struct Links: Sendable {
         guard let m = registry.match(url) else { return nil }
         let split = URLParts.splitQueryAndFragment(url)
         if m.isCanonical && m.exactPath && Links.isRFC3986QueryOrFragment(split.query ?? "") && Links.isRFC3986QueryOrFragment(split.fragment ?? "") {
-            var link = "https://\(config.linkDomain)/\(ProtocolConstants.linkAppPath)/\(m.slug)"
+            var link = "https://\(config.linkDomain)/\(LinkPath.app.rawValue)/\(m.slug)"
             if let q = split.query { link += "?" + q }
             if let f = split.fragment { link += "#" + f }
             return link
         }
-        return "https://\(config.linkDomain)/\(ProtocolConstants.linkOpenPath)#u=" + Links.encodeURIComponent(url)
+        return "https://\(config.linkDomain)/\(LinkPath.open.rawValue)#u=" + Links.encodeURIComponent(url)
     }
 
     /// `https://D/c#<cid>` or `https://D/c?app=<slug>#<cid>`.
     public func makeCIDLink(_ cid: String, app slug: String? = nil) -> String {
-        if let slug { return "https://\(config.linkDomain)/\(ProtocolConstants.linkCidPath)?app=\(Links.encodeURIComponent(slug))#\(cid)" }
-        return "https://\(config.linkDomain)/\(ProtocolConstants.linkCidPath)#\(cid)"
+        if let slug { return "https://\(config.linkDomain)/\(LinkPath.cid.rawValue)?app=\(Links.encodeURIComponent(slug))#\(cid)" }
+        return "https://\(config.linkDomain)/\(LinkPath.cid.rawValue)#\(cid)"
     }
 
     /// `https://D/s#<cid>`.
     public func makeSiteLink(_ cid: String) -> String {
-        "https://\(config.linkDomain)/\(ProtocolConstants.linkSitePath)#\(cid)"
+        "https://\(config.linkDomain)/\(LinkPath.site.rawValue)#\(cid)"
     }
 
     // MARK: helpers

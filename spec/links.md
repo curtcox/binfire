@@ -39,6 +39,18 @@ The host `D` is matched case-insensitively. A `www.` prefix is not accepted. A
 trailing `/` after `a/<slug>`, `open`, `c` or `s` is accepted. Fragments are
 never sent to the server.
 
+[link-paths.json](link-paths.json) defines the path segments, their shapes and
+where each HTTPS path is registered. `slug` registers a path prefix and matches
+one slug in the app. `exact-or-slash` registers both forms of a single-segment
+path. `exact` registers the path as written. Custom schemes are registered by
+scheme, and the app checks the path when it receives the URL.
+
+The HTTPS `/oauth` return page is registered for Apple Universal Links and
+the web fallback. Android sign-in returns through the private scheme, so
+Android App Links leave the HTTPS return page in the browser. `/share` is a
+custom-scheme hand-off. OAuth callbacks are reserved for the auth session
+and return `unknown-link` if passed to `route` as content.
+
 ## `route(text)` → Route
 
 Before any rule below, in this order:

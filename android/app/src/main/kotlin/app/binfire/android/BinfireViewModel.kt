@@ -43,7 +43,7 @@ import app.binfire.core.HashBinClient
 import app.binfire.core.Library
 import app.binfire.core.Links
 import app.binfire.core.ParsedUrl
-import app.binfire.core.ProtocolConstants
+import app.binfire.core.LinkPath
 import app.binfire.core.Registry
 import app.binfire.core.RegistryApp
 import app.binfire.core.Route
@@ -545,7 +545,7 @@ class BinfireViewModel(application: Application) : AndroidViewModel(application)
 
     /** True when [uri] is this port's OAuth redirect (`<ownScheme>://oauth`). Checked before `route()`. */
     fun isOAuthRedirect(uri: Uri): Boolean =
-        config.ownScheme.isNotEmpty() && uri.scheme.equals(config.ownScheme, ignoreCase = true) && uri.host.equals(ProtocolConstants.linkOAuthPath, ignoreCase = true)
+        config.ownScheme.isNotEmpty() && uri.scheme.equals(config.ownScheme, ignoreCase = true) && uri.host.equals(LinkPath.OAUTH.segment, ignoreCase = true)
 
     /** The redirect from the sign-in page. The state check happens in [HashBinClient.finishSignIn]. */
     fun onOAuthRedirect(url: String) {
