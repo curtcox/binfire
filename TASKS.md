@@ -14,6 +14,7 @@ A milestone is done only when all four ports pass it, so each milestone has a pa
 - @claude Coding agent can:swift,kotlin,dart,ts,js,tests,docs
 - @fk Fragment Kit, in ../Tools-for-pages-with-state-in-URL-fragments
 - @hashbin hashbin.org, in ../hashbin.org
+- @fragmentkit Fragment Kit, in ../Tools-for-pages-with-state-in-URL-fragments
 
 ## Milestones
 
@@ -24,7 +25,7 @@ at the system photo pickers).
 
 - [/] Links in ^M2
   Done in all four ports; the shared part is partly done (see `^M2-shared`).
-  - [/] Shared: fallback page live on `binfire.app`, Universal Links and App Links verified ^M2-shared needs:ops who:curt after:binfire-hosting,apple-team-id,android-cert
+  - [ ] Shared: fallback page live on `binfire.app`, Universal Links and App Links verified ^M2-shared needs:ops who:curt after:binfire-hosting,apple-team-id,android-cert
 - [/] QR and camera ^M4
   - [ ] iOS ^M4-ios
   - [ ] Android ^M4-android
@@ -71,7 +72,7 @@ invent values for them.
 - [ ] Apple Team ID (`apple.teamId` is `TEAMID0000`), for a real AASA file ^apple-team-id needs:ops who:curt
 - [ ] Android signing certificate SHA-256 (`android.sha256CertFingerprints` is empty), for `assetlinks.json` ^android-cert needs:ops,secrets who:curt
 - [ ] Hosting for `binfire.app` static files ^binfire-hosting needs:ops who:curt #external
-- [ ] HashBin binfire OAuth client registration (`hashbin.clientId` is empty), for native Save ^hashbin-client needs:ops who:curt #external
+- [ ] HashBin binfire OAuth client registration (`hashbin.clientId` is empty), for native Save ^hashbin-client needs:ops who:curt #external after:native-save-auth
   Custom-scheme and `binfire.app` redirect URIs (PLAN.md §9, HashBin 1).
   Owner 2026-12-16 (asked in session): register only once the HashBin Publish design (^native-save-auth) settles the return URLs
 - [x] Which port(s) ship to each store, or all four under distinct IDs ^store-ports needs:decide who:curt done:2026-12-16
@@ -132,7 +133,8 @@ fix landing in one port.
 
 ## Diagnostics
 
-- [ ] Fragment Kit releases "Report a problem" (its ^diag-kit) ^diag-ready who:fragmentkit #external
+- [x] Fragment Kit releases "Report a problem" (its ^diag-kit) ^diag-ready who:fragmentkit #external done:2026-12-27
+  Finished in Tools-for-pages-with-state-in-URL-fragments as ^diag-kit on 2026-12-23 (tasklines audit --fix)
 - [ ] "Report a problem": send a diagnostic log through SubEtha ^diagnostics needs:tests who:claude after:diag-ready
   Owner decisions 2026-12-22. An app sends a log only when the person agrees: they press "Report a problem", or accept the offer made after an error. They see exactly what will be sent first. Tokens, keys and message contents are always removed. Reports are encrypted on the sender's device; only the topic's owner, and agents the owner gives a read-only key, can read them. Everyone can report, signed in or not. An unpaid user can send 5 reports an hour and 20 a day from one device; a report sent in parts counts once.
   Take it from the pinned Fragment Kit release, set this app's topic in its configuration (none in a fork until its owner sets one), and record this app's own steps and errors. Leave out the document unless the person adds it; include which delivery route failed. Test that reporting works signed out, that planted secrets are removed, and that nothing is sent without agreement. Disclose it where the app says what it sends.
