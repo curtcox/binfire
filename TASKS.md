@@ -85,7 +85,8 @@ invent values for them.
   Owner 2026-12-16 (asked in session): the two native ports ship (Swift on the App Store, Kotlin on Google Play); Flutter and React Native stay as tested examples
 - [ ] Apple Developer and Play Console accounts ^store-accounts needs:ops who:curt #external start:2027-07-01
   Owner 2026-12-31 (asked in session): no native store apps in the first half of 2027; put this off until 2027-07-01. Building the ports can go on.
-- [ ] Write the App Review reason for NSAllowsLocalNetworking ^ats-reason needs:docs
+- [x] Write the App Review reason for NSAllowsLocalNetworking ^ats-reason needs:docs done:2026-12-31
+  Done 2026-12-31: docs/app-review.md has the text to send. Store builds never use the setting. React Native depends on two build variables staying unset, so check them before submitting.
 
 ## Other repositories
 
