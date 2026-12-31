@@ -25,7 +25,8 @@ at the system photo pickers).
 
 - [/] Links in ^M2
   Done in all four ports; the shared part is partly done (see `^M2-shared`).
-  - [ ] Shared: fallback page live on `binfire.app`, Universal Links and App Links verified ^M2-shared needs:ops who:curt after:binfire-hosting,apple-team-id,android-cert
+  - [ ] Shared: fallback page live on `binfire.app`, Universal Links and App Links verified ^M2-shared needs:ops who:curt after:binfire-hosting,apple-team-id,android-cert start:2027-07-01
+    Owner 2026-12-31 (asked in session): no native store apps in the first half of 2027; put this off until 2027-07-01. Building the ports can go on.
 - [/] QR and camera ^M4
   - [ ] iOS ^M4-ios
   - [ ] Android ^M4-android
@@ -62,22 +63,28 @@ at the system photo pickers).
   - [ ] Flutter ^M9-flutter after:M8
   - [ ] React Native ^M9-rn after:M8
   - [ ] Shared ^M9-shared after:M8
-  - [ ] Store listings and TestFlight / internal testing for each port that ships ^M9-stores needs:release who:curt #external after:store-ports,store-accounts
+  - [ ] Store listings and TestFlight / internal testing for each port that ships ^M9-stores needs:release who:curt #external after:store-ports,store-accounts start:2027-07-01
+    Owner 2026-12-31 (asked in session): no native store apps in the first half of 2027; put this off until 2027-07-01. Building the ports can go on.
 
 ## Owner inputs
 
 From PLAN.md §11. Placeholders in `config/binfire.config.json` stay until these arrive; never
 invent values for them.
 
-- [ ] Apple Team ID (`apple.teamId` is `TEAMID0000`), for a real AASA file ^apple-team-id needs:ops who:curt
-- [ ] Android signing certificate SHA-256 (`android.sha256CertFingerprints` is empty), for `assetlinks.json` ^android-cert needs:ops,secrets who:curt
-- [ ] Hosting for `binfire.app` static files ^binfire-hosting needs:ops who:curt #external
-- [ ] HashBin binfire OAuth client registration (`hashbin.clientId` is empty), for native Save ^hashbin-client needs:ops who:curt #external after:native-save-auth
+- [ ] Apple Team ID (`apple.teamId` is `TEAMID0000`), for a real AASA file ^apple-team-id needs:ops who:curt start:2027-07-01
+  Owner 2026-12-31 (asked in session): no native store apps in the first half of 2027; put this off until 2027-07-01. Building the ports can go on.
+- [ ] Android signing certificate SHA-256 (`android.sha256CertFingerprints` is empty), for `assetlinks.json` ^android-cert needs:ops,secrets who:curt start:2027-07-01
+  Owner 2026-12-31 (asked in session): no native store apps in the first half of 2027; put this off until 2027-07-01. Building the ports can go on.
+- [ ] Hosting for `binfire.app` static files ^binfire-hosting needs:ops who:curt #external start:2027-07-01
+  Owner 2026-12-31 (asked in session): not now; look again 2027-07-01.
+- [ ] HashBin binfire OAuth client registration (`hashbin.clientId` is empty), for native Save ^hashbin-client needs:ops who:curt #external after:native-save-auth start:2027-07-01
   Custom-scheme and `binfire.app` redirect URIs (PLAN.md §9, HashBin 1).
   Owner 2026-12-16 (asked in session): register only once the HashBin Publish design (^native-save-auth) settles the return URLs
+  Owner 2026-12-31 (asked in session): put off to 2027-07-01, since it waits on other work or a public launch. Agents may do the work it waits for before then.
 - [x] Which port(s) ship to each store, or all four under distinct IDs ^store-ports needs:decide who:curt done:2026-12-16
   Owner 2026-12-16 (asked in session): the two native ports ship (Swift on the App Store, Kotlin on Google Play); Flutter and React Native stay as tested examples
-- [ ] Apple Developer and Play Console accounts ^store-accounts needs:ops who:curt #external
+- [ ] Apple Developer and Play Console accounts ^store-accounts needs:ops who:curt #external start:2027-07-01
+  Owner 2026-12-31 (asked in session): no native store apps in the first half of 2027; put this off until 2027-07-01. Building the ports can go on.
 - [ ] Write the App Review reason for NSAllowsLocalNetworking ^ats-reason needs:docs
 
 ## Other repositories
