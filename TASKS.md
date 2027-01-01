@@ -133,8 +133,9 @@ fix landing in one port.
   Shared CI and tools/check.mjs run tools/check-spec-literals.mjs. All 42 shared tests pass, 90 current sources pass, and the historical snapshot fails on copied constants in all four ports.
 - [ ] Function-length and complexity limits in every port's lint, with a ratchet ^complexity-lint needs:swift,kotlin,dart,ts after:arch-tools-survey
   Would have flagged the large view models (BinfireViewModel.kt, BinfireApp.tsx). File-size limits alone push code to split, not to share.
-- [ ] Flag a change to one port's logic that touches no spec, fixture or other port ^single-port-check needs:js after:arch-tools-survey
+- [x] Flag a change to one port's logic that touches no spec, fixture or other port ^single-port-check needs:js after:arch-tools-survey done:2026-12-31
   PR check in shared.yml, warning only, with an explicit opt-out line in the commit message for genuinely platform-specific fixes.
+  Done 2026-12-31: tools/check-single-port.mjs runs in shared.yml on pushes and pull requests and only warns; `Single-port: <reason>` in a commit message opts out. It flags e54e121.
 - [ ] Run every architecture check in the release build, not only on pull requests ^release-checks needs:js after:clone-check,literal-check,complexity-lint,single-port-check,core-import-lint
   No release workflow exists yet; add these to it as part of ^M9-shared.
 - [x] Enforce the iOS core UI import boundary ^ios-core-import-lint needs:swift,tests done:2026-12-31

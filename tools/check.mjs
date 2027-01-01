@@ -13,7 +13,8 @@ const steps = {
   ios: has('swift') ? [['ios/BinfireCore', 'swift test']] : null,
   android: has('java') ? [['android', './gradlew --quiet :core:test :transfer:test']] : null,
   flutter: has('flutter') ? [['flutter', 'flutter test']] : null,
-  rn: has('npm') ? [['react-native', 'npm test --silent'], ['react-native', 'npx tsc --noEmit']] : null,
+  rn: has('npm') ? [['react-native', 'npm test --silent'], ['react-native', 'npx tsc --noEmit'],
+    ['react-native', 'npx eslint src/core src/transfer --max-warnings 0']] : null,
 };
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(steps);
 const results = [];

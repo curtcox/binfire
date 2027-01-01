@@ -72,6 +72,8 @@ Android Gradle needs JDK 17:
   (`tools/gen-fixtures.mjs`, one module per fixture file in `tools/fixtures/`),
   then regenerating fixtures, then all four ports.
   A milestone counts as done only when all four ports pass.
+  CI warns when a change touches one port's logic alone. If that is right, add
+  a line `Single-port: <reason>` to the commit message.
 - **Every port reads `shared/fixtures/*.json` directly** from its unit tests,
   by relative path from the repo root. Don't copy fixtures into ports.
 - **Module names match across ports:** `registry`, `links`, `cid`, `lz`,
