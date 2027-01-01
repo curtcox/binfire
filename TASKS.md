@@ -137,8 +137,9 @@ fix landing in one port.
   PR check in shared.yml, warning only, with an explicit opt-out line in the commit message for genuinely platform-specific fixes.
 - [ ] Run every architecture check in the release build, not only on pull requests ^release-checks needs:js after:clone-check,literal-check,complexity-lint,single-port-check,core-import-lint
   No release workflow exists yet; add these to it as part of ^M9-shared.
-- [ ] Enforce the iOS core UI import boundary ^ios-core-import-lint needs:swift,tests
+- [x] Enforce the iOS core UI import boundary ^ios-core-import-lint needs:swift,tests done:2026-12-31
   The SwiftPM macOS target accepts SwiftUI. Add a core-only UI import check to ios.yml and test it with a forbidden import. See docs/architecture-tool-survey.md.
+  Done 2026-12-31: CoreImportsTests lists what BinfireCore may import (CryptoKit, Foundation) and runs in the iOS workflow; it fails when a file imports SwiftUI.
 
 ## Diagnostics
 
