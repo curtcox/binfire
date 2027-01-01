@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: cd react-native && npm ci && npx tsc --noEmit && npm test
+      - run: cd react-native && npm ci && npx tsc --noEmit && npx eslint src/core src/transfer --max-warnings 0 && npm test
   android:
     needs: test
     runs-on: ubuntu-latest

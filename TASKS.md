@@ -119,8 +119,9 @@ fix landing in one port.
   State + event → sheet/action, in spec/ui.md (or JSON beside it), generator tools/fixtures/ui.mjs, fixture shared/fixtures/ui.json. Today the decisions live only in prose and in each port's view model.
 - [ ] Move flow decisions into each port's core `ui` module and thin the view models ^ui-flow-ports needs:swift,kotlin,dart,ts after:ui-flow-spec
   Tested against shared/fixtures/ui.json. Largest today: android BinfireViewModel.kt 691 lines, react-native BinfireApp.tsx 580.
-- [ ] Enforce core-free-of-UI imports in Flutter and React Native ^core-import-lint needs:dart,ts
+- [x] Enforce core-free-of-UI imports in Flutter and React Native ^core-import-lint needs:dart,ts done:2026-12-31
   iOS (BinfireCore package) and Android (pure-JVM core/transfer modules) already enforce it in the build; flutter/lib/core and react-native/src/core are only folders. Run in each port's CI workflow.
+  Done 2026-12-31: core and transfer may import only listed packages: a Flutter test and a React Native lint rule, both run in CI.
 - [x] Identify tools that would have flagged the 2026-12-20 review findings, per port and shared ^arch-tools-survey needs:js,docs who:claude done:2026-12-21
   Findings: hand-copied spec constants, link paths listed twice in configure.mjs, repeated code, oversized procedural view models, core/UI layering by convention, fixes landing in one port. Candidates: jscpd, SwiftLint, detekt, dart analyze, eslint. tools/ stays dependency-free; third-party linters run in port workflows.
   See docs/architecture-tool-survey.md. Historical SwiftLint, detekt, ESLint, jscpd and Dart AST probes verified coverage and gaps; the report specifies the shared and per-port checks.

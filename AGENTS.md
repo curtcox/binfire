@@ -77,7 +77,9 @@ Android Gradle needs JDK 17:
 - **Module names match across ports:** `registry`, `links`, `cid`, `lz`,
   `envelope`, `state`, `library`, `sites`, `transfer`, `hashbin`, `bridge`,
   `ui`. Keep the core logic free of UI and platform imports, so the fast unit
-  tests can run it.
+  tests can run it. Each port checks this: iOS and Android in the build,
+  Flutter in `test/core_imports_test.dart`, React Native in `eslint.config.js`.
+  To let core use a new package, add it to that port's list.
 - **binfire never rewrites app state.** Native code classifies URLs and does
   not edit documents.
 - **Security rules** are in PLAN.md §10. Unregistered URLs are never
